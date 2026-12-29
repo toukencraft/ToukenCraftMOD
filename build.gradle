@@ -1,0 +1,43 @@
+plugins {
+    id 'base'
+}
+
+subprojects {
+    apply plugin: 'java-library'
+    java {
+        toolchain.languageVersion = JavaLanguageVersion.of(java_version)
+        withSourcesJar()
+    }
+    base.archivesName = "${mod_id}-${project.name}-${minecraft_version}"
+    repositories { mavenCentral() }
+    tasks.withType(JavaCompile).configureEach {
+        options.release = java_version as int
+        options.encoding = 'UTF-8'
+    }
+    tasks.withType(Jar).configureEach {
+        from(rootProject.file('LICENSE')) { rename { "LICENSE_${mod_name}" } }
+    }
+    if (name != 'common') {
+        // Compile against each loader's own Minecraft classes, package the same game data.
+        def shared = project(':common')
+        dependencies { compileOnly(project(':common')) { transitive = false } }
+        tasks.named('compileJava') {
+            dependsOn shared.tasks.named('compileJava')
+            source shared.sourceSets.main.java
+        }
+        tasks.named('sourcesJar') { from shared.sourceSets.main.allSource }
+        tasks.named('processResources') {
+            from shared.tasks.named('processResources')
+            def info = [version: project.version, description: mod_description]
+            ['mod_id','mod_name','mod_author','license','java_version','minecraft_version',
+             'fabric_version','fabric_loader_version','neoforge_version','neoforge_loader_version_range'].each {
+                info[it] = project.property(it)
+            }
+            inputs.properties(info)
+            filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) { expand info }
+        }
+    }
+}
+
+
+apply from: 'gradle/verification.gradle'

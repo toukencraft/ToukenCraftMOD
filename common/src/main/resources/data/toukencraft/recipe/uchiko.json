@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " + ",
+    "+@+",
+    "/+ "
+  ],
+  "key": {
+    "/": "minecraft:stick",
+    "@": "minecraft:flint",
+    "+": "minecraft:paper"
+  },
+  "result": {
+    "id": "toukencraft:uchiko",
+    "count": 1
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "itemGroup.toukencraft.toukencraft": "ToukenCraft",
+  "item.toukencraft.uchiko": "Uchiko",
+  "item.toukencraft.kashuu_kiyomitsu": "Kashuu Kiyomitsu",
+  "entity.toukencraft.kashuu_kiyomitsu": "Kashuu Kiyomitsu",
+  "item.toukencraft.kasen_kanesada": "Kasen Kanesada",
+  "entity.toukencraft.kasen_kanesada": "Kasen Kanesada",
+  "item.toukencraft.mutsunokami_yoshiyuki": "Mutsunokami Yoshiyuki",
+  "entity.toukencraft.mutsunokami_yoshiyuki": "Mutsunokami Yoshiyuki",
+  "item.toukencraft.yamanbagiri_kunihiro": "Yamanbagiri Kunihiro",
+  "entity.toukencraft.yamanbagiri_kunihiro": "Yamanbagiri Kunihiro",
+  "item.toukencraft.hachisuka_kotetsu": "Hachisuka Kotetsu",
+  "entity.toukencraft.hachisuka_kotetsu": "Hachisuka Kotetsu",
+  "item.toukencraft.dummy": "Dummy",
+  "entity.toukencraft.dummy": "Dummy",
+  "item.toukencraft.tousou_bronze": "Tousou (Bronze)",
+  "item.toukencraft.tousou_silver": "Tousou (Silver)",
+  "item.toukencraft.tousou_gold": "Tousou (Gold)",
+  "message.toukencraft.summon.space": "There is not enough space to summon a Touken Danshi",
+  "message.toukencraft.summon.failed": "Could not summon the Touken Danshi"
+}

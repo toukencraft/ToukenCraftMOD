@@ -1,0 +1,88 @@
+import java.time.Duration
+import java.util.zip.ZipFile
+
+// Only add test entry points to the development classes and generated metadata.
+def gameTests = providers.gradleProperty('gameTests').isPresent()
+def clientSmoke = providers.gradleProperty('clientSmoke').isPresent()
+configure(subprojects.findAll { it.name != 'common' }) {
+    def fabric = name == 'fabric'
+    if (gameTests) {
+        sourceSets.main.java.srcDirs rootProject.file('common/src/gametest/java'), 'src/gametest/java'
+        sourceSets.main.resources.srcDir rootProject.file('common/src/gametest/resources')
+    }
+    if (clientSmoke) {
+        sourceSets.main.java.srcDir rootProject.file('common/src/clientSmoke/java')
+        tasks.matching { it.name == 'runClient' }.configureEach { timeout = Duration.ofMinutes(4) }
+    }
+    if (gameTests || clientSmoke) {
+        tasks.withType(Jar).configureEach {
+            doFirst { throw new GradleException('Use a regular build to produce distributable jars') }
+        }
+    }
+    tasks.named('processResources') {
+        inputs.properties(gameTests: gameTests, clientSmoke: clientSmoke)
+        doLast {
+            if (fabric && gameTests) {
+                def manifest = new File(destinationDir, 'fabric.mod.json')
+                def mod = new groovy.json.JsonSlurper().parse(manifest)
+                mod.entrypoints.main << 'com.github.toukencraft.toukencraft.test.FabricTests'
+                manifest.setText(groovy.json.JsonOutput.toJson(mod), 'UTF-8')
+            }
+            if (clientSmoke) {
+                def config = new File(destinationDir, 'toukencraft.mixins.json')
+                def mixins = new groovy.json.JsonSlurper().parse(config)
+                mixins.client = ['ClientSmokeMixin']
+                config.setText(groovy.json.JsonOutput.toJson(mixins), 'UTF-8')
+            }
+        }
+    }
+}
+
+
+// A development server can start with resources that did not actually make it into its jar.
+configure(subprojects.findAll { it.name != 'common' }) {
+    def modJar = tasks.named('jar', Jar)
+    def isFabric = name == 'fabric'
+    def expectedVersion = project.version.toString()
+    def verifyJar = tasks.register('verifyModJar') {
+        group = 'verification'
+        inputs.file(modJar.flatMap { it.archiveFile })
+        doLast {
+            def loaderFile = 'fabric.mod.json'
+            def neoFile = 'META-INF/neoforge.mods.toml'
+            def metadata = isFabric ? loaderFile : neoFile
+            def archive = modJar.get().archiveFile.get().asFile
+            new ZipFile(archive).withCloseable { zip ->
+                def names = zip.entries().collect { it.name }
+                def prefix = 'com/github/toukencraft/toukencraft/'
+                def read = { String path ->
+                    def entry = zip.getEntry(path)
+                    if (!entry) throw new GradleException("Missing ${path} from ${archive.name}")
+                    zip.getInputStream(entry).withCloseable { it.getText('UTF-8') }
+                }
+                assert !names.contains(isFabric ? neoFile : loaderFile)
+                assert !names.any { it.contains('/test/') || it.contains('ClientSmokeMixin') || it.contains('/test_instance/') }
+                assert names.contains(prefix + 'entity/ToukenEntity.class')
+                assert names.contains(prefix + 'mixin/BladeBreakMixin.class')
+                assert names.contains(prefix + (isFabric ? 'fabric/ToukenCraftFabric.class' : 'neoforge/ToukenCraftNeoForge.class'))
+                assert names.contains('assets/toukencraft/textures/gui/container/inventory.png')
+                assert read(metadata).contains(expectedVersion)
+                assert !read(metadata).contains('FabricTests')
+                assert !read('toukencraft.mixins.json').contains('ClientSmokeMixin')
+                def json = new groovy.json.JsonSlurper()
+                def tags = ['item/touken': 6, 'item/uchiko': 1, 'item/tousou': 3, 'entity_type/danshi': 6]
+                tags.each { key, size ->
+                    assert json.parseText(read("data/toukencraft/tags/${key}.json")).values.size() == size
+                }
+                def recipes = names.findAll { it.startsWith('data/toukencraft/recipe/') && it.endsWith('.json') }
+                assert recipes.size() == 9
+                assert recipes.every { json.parseText(read(it)).result.id != 'toukencraft:dummy' }
+                ['en_us','ja_jp'].each { locale ->
+                    def lang = json.parseText(read("assets/toukencraft/lang/${locale}.json"))
+                    assert lang['message.toukencraft.summon.space'] && lang['message.toukencraft.summon.failed']
+                }
+            }
+        }
+    }
+    tasks.named('check') { dependsOn verifyJar }
+}

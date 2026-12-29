@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${description}",
+  "authors": ["${mod_author}"],
+  "contact": {
+    "email": "touken.craft@gmail.com",
+    "sources": "https://github.com/toukencraft/ToukenCraftMOD",
+    "issues": "https://github.com/toukencraft/ToukenCraftMOD/issues"
+  },
+  "license": "${license}",
+  "icon": "assets/toukencraft/icon.png",
+  "environment": "*",
+  "mixins": ["toukencraft.mixins.json"],
+  "entrypoints": {
+    "main": ["com.github.toukencraft.toukencraft.fabric.ToukenCraftFabric"],
+    "client": ["com.github.toukencraft.toukencraft.client.ToukenCraftClient"],
+    "fabric-datagen": ["com.github.toukencraft.toukencraft.ToukenCraftDataGenerator"]
+  },
+  "depends": {
+    "fabricloader": ">=${fabric_loader_version}",
+    "fabric-api": ">=${fabric_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=${java_version}"
+  }
+}

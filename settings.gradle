@@ -1,0 +1,25 @@
+pluginManagement {
+    repositories {
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+            content { includeGroupAndSubgroups('net.fabricmc') }
+        }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+    plugins {
+        id 'net.fabricmc.fabric-loom' version '1.16.3'
+        id 'net.neoforged.moddev' version '2.0.141'
+    }
+}
+
+rootProject.name = 'ToukenCraftMOD'
+include 'common'
+
+def target = providers.gradleProperty('loader').getOrElse('all')
+if (!(target in ['all', 'fabric', 'neoforge'])) {
+    throw new GradleException('Expected -Ploader=fabric, neoforge or all')
+}
+if (target != 'neoforge') include 'fabric'
+if (target != 'fabric') include 'neoforge'

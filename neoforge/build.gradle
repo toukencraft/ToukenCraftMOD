@@ -1,0 +1,25 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+neoForge {
+    version = neoforge_version
+    runs {
+        configureEach { ideName = "NeoForge ${it.name.capitalize()} (${project.path})" }
+        client { client(); gameDirectory = file(project.hasProperty('clientSmoke') ? 'runs/smoke' : 'runs/client') }
+        server { server(); gameDirectory = file('runs/server') }
+    }
+    mods {
+        "${mod_id}" { sourceSet sourceSets.main }
+    }
+}
+
+if (providers.gradleProperty('gameTests').isPresent()) {
+    neoForge.runs {
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = file('runs/gametest')
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+    }
+}

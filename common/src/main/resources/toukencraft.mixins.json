@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.github.toukencraft.toukencraft.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "BladeBreakMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
