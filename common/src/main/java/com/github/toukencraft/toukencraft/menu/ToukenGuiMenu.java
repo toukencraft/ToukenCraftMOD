@@ -3,8 +3,8 @@ package com.github.toukencraft.toukencraft.menu;
 import com.github.toukencraft.toukencraft.ToukenCraft;
 import com.github.toukencraft.toukencraft.entity.ToukenEntity;
 import com.github.toukencraft.toukencraft.init.ToukenCraftMenus;
+import com.github.toukencraft.toukencraft.init.ToukenCraftTags;
 import com.github.toukencraft.toukencraft.item.BladeContents;
-import com.github.toukencraft.toukencraft.item.equipment.TousouItem;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -51,7 +51,7 @@ public final class ToukenGuiMenu extends AbstractContainerMenu {
             addSlot(new ToukenEquipmentSlot(entity.createEquipmentSlotContainer(EquipmentSlot.CHEST),
                     entity, EquipmentSlot.CHEST, 0, 8, 36, ToukenCraft.id("container/slot/tousou")) {
                 @Override public boolean mayPlace(ItemStack stack) {
-                    return stack.getItem() instanceof TousouItem && super.mayPlace(stack);
+                    return stack.is(ToukenCraftTags.TOUSOU_ITEMS);
                 }
             });
         }
