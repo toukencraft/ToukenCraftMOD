@@ -1,6 +1,6 @@
 package com.github.toukencraft.toukencraft.datagen;
 
-import com.github.toukencraft.toukencraft.ToukenCraft;
+import com.github.toukencraft.toukencraft.data.ToukenEnum;
 import com.github.toukencraft.toukencraft.init.ToukenCraftTags;
 import com.github.toukencraft.toukencraft.init.ToukenCraftEntities;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
@@ -25,6 +25,9 @@ public class ToukenCraftEntityTypeTagProvider extends FabricTagsProvider.EntityT
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
-        valueLookupBuilder(DANSHI_ENTITY_TYPES).add(ToukenCraftEntities.TOUKEN_DANSHI.values().stream().map(handle -> handle.get()).toArray(EntityType[]::new));
+        valueLookupBuilder(DANSHI_ENTITY_TYPES).add(ToukenCraftEntities.TOUKEN_DANSHI.entrySet().stream()
+                .filter(entry -> entry.getKey() != ToukenEnum.TEST)
+                .map(entry -> entry.getValue().get())
+                .toArray(EntityType[]::new));
     }
 }

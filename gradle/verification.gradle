@@ -113,9 +113,11 @@ configure(subprojects.findAll { it.name != 'common' }) {
                 assert !read('toukencraft.mixins.json').contains('ClientSmokeMixin')
                 assert !read('toukencraft.mixins.json').contains('ManualTestMixin')
                 def json = new groovy.json.JsonSlurper()
-                def tags = ['item/touken': 6, 'item/uchiko': 1, 'item/tousou': 3, 'entity_type/danshi': 6]
+                def tags = ['item/touken': 5, 'item/uchiko': 1, 'item/tousou': 3, 'entity_type/danshi': 5]
                 tags.each { key, size ->
-                    assert json.parseText(read("data/toukencraft/tags/${key}.json")).values.size() == size
+                    def entries = json.parseText(read("data/toukencraft/tags/${key}.json")).values
+                    assert entries.size() == size
+                    assert !entries.contains("toukencraft:dummy")
                 }
                 def recipes = names.findAll { it.startsWith('data/toukencraft/recipe/') && it.endsWith('.json') }
                 assert recipes.size() == 9
