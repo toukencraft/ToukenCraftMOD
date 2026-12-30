@@ -26,6 +26,7 @@ loom {
             def dir = manual ? 'runs/manual' : project.hasProperty('clientSmoke') ? 'runs/smoke' : 'runs/client'
             runDir(dir)
             if (manual) {
+                source sourceSets.manual
                 programArgs('--username', 'TCManual', '--uuid', '23c74750-3fb9-4f30-8097-9d746e8fa211')
                 if (project.hasProperty('manualCheck')) vmArg '-Dtoukencraft.manualCheck=true'
             }

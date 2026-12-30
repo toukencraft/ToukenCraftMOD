@@ -2,6 +2,7 @@
 
 .gradle/
 build/
+build-manual/
 out/
 classes/
 

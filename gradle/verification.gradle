@@ -21,8 +21,22 @@ configure(subprojects.findAll { it.name != 'common' }) {
         tasks.matching { it.name == 'runClient' }.configureEach { timeout = Duration.ofMinutes(4) }
     }
     if (manualTests) {
-        sourceSets.main.java.srcDir rootProject.file('common/src/manualTests/java')
-        sourceSets.main.resources.srcDir rootProject.file('common/src/manualTests/resources')
+        // Gradle cleans previous task outputs even when their directory changes.
+        // Keep the live client's classes and resources owned by separate tasks.
+        def production = sourceSets.main
+        def manual = sourceSets.create('manual') {
+            java.source production.java
+            java.source project(':common').sourceSets.main.java
+            java.srcDir rootProject.file('common/src/manualTests/java')
+            resources.srcDir rootProject.file('common/src/manualTests/resources')
+            compileClasspath = production.compileClasspath
+            runtimeClasspath = output + configurations.runtimeClasspath
+            output.resourcesDir = project.file('build-manual/resources/manual')
+            java.destinationDirectory.set(project.layout.projectDirectory.dir('build-manual/classes/java/manual'))
+        }
+        tasks.named(manual.processResourcesTaskName) {
+            from tasks.named('processResources')
+        }
         tasks.matching { it.name == 'runClient' }.configureEach {
             def settings = project.file('runs/manual/options.txt')
             def log = project.file('runs/manual/logs/latest.log')
@@ -47,7 +61,7 @@ configure(subprojects.findAll { it.name != 'common' }) {
             doFirst { throw new GradleException('Use a regular build to produce distributable jars') }
         }
     }
-    tasks.named('processResources') {
+    tasks.named(manualTests ? 'processManualResources' : 'processResources') {
         inputs.properties(gameTests: gameTests, clientSmoke: clientSmoke, manualTests: manualTests)
         doLast {
             if (fabric && gameTests) {

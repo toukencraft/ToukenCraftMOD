@@ -12,6 +12,7 @@ neoForge {
             def dir = manual ? 'runs/manual' : project.hasProperty('clientSmoke') ? 'runs/smoke' : 'runs/client'
             gameDirectory = file(dir)
             if (manual) {
+                sourceSet = sourceSets.manual
                 programArguments.addAll(['--username', 'TCManual', '--uuid', '23c74750-3fb9-4f30-8097-9d746e8fa211'])
                 if (project.hasProperty('manualCheck')) systemProperty 'toukencraft.manualCheck', 'true'
             }
@@ -19,7 +20,7 @@ neoForge {
         server { server(); gameDirectory = file('runs/server') }
     }
     mods {
-        "${mod_id}" { sourceSet sourceSets.main }
+        "${mod_id}" { sourceSet(project.hasProperty('manualTests') ? sourceSets.manual : sourceSets.main) }
     }
 }
 
