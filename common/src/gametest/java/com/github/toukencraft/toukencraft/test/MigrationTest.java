@@ -27,6 +27,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -42,11 +43,11 @@ public final class MigrationTest {
         if (!valid) throw new IllegalStateException(name);
     }
 
-    private static ItemStack blade() {
+    static ItemStack blade() {
         return new ItemStack(ToukenCraftItems.TOUKEN.get(ToukenEnum.TEST).get());
     }
 
-    private static void pack(ItemStack blade) {
+    static void pack(ItemStack blade) {
         var cargo = new SimpleContainer(15);
         cargo.setItem(0, new ItemStack(Items.DIRT, 2));
         cargo.setItem(14, new ItemStack(Items.DIRT, 3));
@@ -55,7 +56,7 @@ public final class MigrationTest {
         BladeContents.store(blade, cargo, armor);
     }
 
-    private static void checkSlots(ToukenEntity entity) {
+    static void checkSlots(ToukenEntity entity) {
         var cargo = entity.getInventory();
         for (int i = 0; i < 15; i++) {
             check(cargo.getItem(i).getCount() == (i == 0 ? 2 : i == 14 ? 3 : 0), "cargo slot " + i);
@@ -127,7 +128,12 @@ public final class MigrationTest {
     }
 
     private static void equipment(ServerPlayer owner, ToukenEntity mob, ToukenGuiMenu menu) {
-        check(!menu.getSlot(52).mayPlace(new ItemStack(Items.IRON_CHESTPLATE)), "ordinary chestplate");
+        var armorSlot = menu.getSlot(52);
+        check(armorSlot.getMaxStackSize() == 1, "single armor slot");
+        for (var item : BuiltInRegistries.ITEM) {
+            var stack = item.getDefaultInstance();
+            check(armorSlot.mayPlace(stack) == stack.is(ToukenCraftTags.TOUSOU_ITEMS), "armor tag: " + item);
+        }
         check(!menu.quickMoveStack(owner, 52).isEmpty(), "remove armor");
         check(mob.getItemBySlot(EquipmentSlot.CHEST).isEmpty()
                 && owner.getInventory().getItem(8).getDamageValue() == 12, "armor to hotbar");
