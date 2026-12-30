@@ -18,7 +18,18 @@ fabricApi {
 
 loom {
     runs {
-        client { client(); setConfigName('Fabric Client'); ideConfigGenerated(true); runDir(project.hasProperty('clientSmoke') ? 'runs/smoke' : 'runs/client') }
+        client {
+            client()
+            setConfigName('Fabric Client')
+            ideConfigGenerated(true)
+            def manual = project.hasProperty('manualTests')
+            def dir = manual ? 'runs/manual' : project.hasProperty('clientSmoke') ? 'runs/smoke' : 'runs/client'
+            runDir(dir)
+            if (manual) {
+                programArgs('--username', 'TCManual', '--uuid', '23c74750-3fb9-4f30-8097-9d746e8fa211')
+                if (project.hasProperty('manualCheck')) vmArg '-Dtoukencraft.manualCheck=true'
+            }
+        }
         server { server(); setConfigName('Fabric Server'); ideConfigGenerated(true); runDir('runs/server') }
     }
 }

@@ -4,6 +4,12 @@ import java.util.zip.ZipFile
 // Only add test entry points to the development classes and generated metadata.
 def gameTests = providers.gradleProperty('gameTests').isPresent()
 def clientSmoke = providers.gradleProperty('clientSmoke').isPresent()
+def manualTests = providers.gradleProperty('manualTests').isPresent()
+def manualCheck = providers.gradleProperty('manualCheck').isPresent()
+if (manualCheck && !manualTests) throw new GradleException('Use -PmanualTests with -PmanualCheck')
+if ([gameTests, clientSmoke, manualTests].count(true) > 1) {
+    throw new GradleException('Select only one test mode')
+}
 configure(subprojects.findAll { it.name != 'common' }) {
     def fabric = name == 'fabric'
     if (gameTests) {
@@ -14,13 +20,35 @@ configure(subprojects.findAll { it.name != 'common' }) {
         sourceSets.main.java.srcDir rootProject.file('common/src/clientSmoke/java')
         tasks.matching { it.name == 'runClient' }.configureEach { timeout = Duration.ofMinutes(4) }
     }
-    if (gameTests || clientSmoke) {
+    if (manualTests) {
+        sourceSets.main.java.srcDir rootProject.file('common/src/manualTests/java')
+        sourceSets.main.resources.srcDir rootProject.file('common/src/manualTests/resources')
+        tasks.matching { it.name == 'runClient' }.configureEach {
+            def settings = project.file('runs/manual/options.txt')
+            def log = project.file('runs/manual/logs/latest.log')
+            doFirst {
+                if (!settings.exists()) {
+                    settings.parentFile.mkdirs()
+                    settings.setText('lang:ja_jp\nonboardAccessibility:false\ntutorialStep:none\n', 'UTF-8')
+                }
+            }
+            if (manualCheck) {
+                timeout = Duration.ofMinutes(5)
+                doLast {
+                    if (!log.getText('UTF-8').contains('Manual scenario checks passed:')) {
+                        throw new GradleException('Manual scenario check ended before completion')
+                    }
+                }
+            }
+        }
+    }
+    if (gameTests || clientSmoke || manualTests) {
         tasks.withType(Jar).configureEach {
             doFirst { throw new GradleException('Use a regular build to produce distributable jars') }
         }
     }
     tasks.named('processResources') {
-        inputs.properties(gameTests: gameTests, clientSmoke: clientSmoke)
+        inputs.properties(gameTests: gameTests, clientSmoke: clientSmoke, manualTests: manualTests)
         doLast {
             if (fabric && gameTests) {
                 def manifest = new File(destinationDir, 'fabric.mod.json')
@@ -28,10 +56,10 @@ configure(subprojects.findAll { it.name != 'common' }) {
                 mod.entrypoints.main << 'com.github.toukencraft.toukencraft.test.FabricTests'
                 manifest.setText(groovy.json.JsonOutput.toJson(mod), 'UTF-8')
             }
-            if (clientSmoke) {
+            if (clientSmoke || manualTests) {
                 def config = new File(destinationDir, 'toukencraft.mixins.json')
                 def mixins = new groovy.json.JsonSlurper().parse(config)
-                mixins.client = ['ClientSmokeMixin']
+                mixins.client = (mixins.client ?: []) + [manualTests ? 'ManualTestMixin' : 'ClientSmokeMixin']
                 config.setText(groovy.json.JsonOutput.toJson(mixins), 'UTF-8')
             }
         }
@@ -61,7 +89,7 @@ configure(subprojects.findAll { it.name != 'common' }) {
                     zip.getInputStream(entry).withCloseable { it.getText('UTF-8') }
                 }
                 assert !names.contains(isFabric ? neoFile : loaderFile)
-                assert !names.any { it.contains('/test/') || it.contains('ClientSmokeMixin') || it.contains('/test_instance/') }
+                assert !names.any { it.contains('/test/') || it.contains('ClientSmokeMixin') || it.contains('/test_instance/') || it.contains('ManualTestMixin') || it.startsWith('assets/toukencraft_test/') }
                 assert names.contains(prefix + 'entity/ToukenEntity.class')
                 assert names.contains(prefix + 'mixin/BladeBreakMixin.class')
                 assert names.contains(prefix + (isFabric ? 'fabric/ToukenCraftFabric.class' : 'neoforge/ToukenCraftNeoForge.class'))
@@ -69,6 +97,7 @@ configure(subprojects.findAll { it.name != 'common' }) {
                 assert read(metadata).contains(expectedVersion)
                 assert !read(metadata).contains('FabricTests')
                 assert !read('toukencraft.mixins.json').contains('ClientSmokeMixin')
+                assert !read('toukencraft.mixins.json').contains('ManualTestMixin')
                 def json = new groovy.json.JsonSlurper()
                 def tags = ['item/touken': 6, 'item/uchiko': 1, 'item/tousou': 3, 'entity_type/danshi': 6]
                 tags.each { key, size ->

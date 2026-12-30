@@ -6,7 +6,16 @@ neoForge {
     version = neoforge_version
     runs {
         configureEach { ideName = "NeoForge ${it.name.capitalize()} (${project.path})" }
-        client { client(); gameDirectory = file(project.hasProperty('clientSmoke') ? 'runs/smoke' : 'runs/client') }
+        client {
+            client()
+            def manual = project.hasProperty('manualTests')
+            def dir = manual ? 'runs/manual' : project.hasProperty('clientSmoke') ? 'runs/smoke' : 'runs/client'
+            gameDirectory = file(dir)
+            if (manual) {
+                programArguments.addAll(['--username', 'TCManual', '--uuid', '23c74750-3fb9-4f30-8097-9d746e8fa211'])
+                if (project.hasProperty('manualCheck')) systemProperty 'toukencraft.manualCheck', 'true'
+            }
+        }
         server { server(); gameDirectory = file('runs/server') }
     }
     mods {
