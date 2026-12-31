@@ -26,6 +26,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -134,7 +135,7 @@ public final class GameplayTests {
     private static ToukenEntity danshi(GameTestHelper helper) {
         var mob = ToukenCraftEntities.TOUKEN_DANSHI.get(ToukenEnum.TEST).get()
                 .create(helper.getLevel(), EntitySpawnReason.COMMAND);
-        mob.snapTo(helper.absolutePos(new BlockPos(2, 3, 2)).getBottomCenter());
+        mob.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 3, 2))));
         return mob;
     }
 
@@ -155,7 +156,7 @@ public final class GameplayTests {
         mob.tick(); // Apply attributes of the equipped stack.
         check(mob.getArmorValue() == armor && mob.getAttributeValue(Attributes.ARMOR_TOUGHNESS) == toughness,
                 type + " defense " + mob.getArmorValue());
-        var attacker = EntityType.ZOMBIE.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+        var attacker = EntityTypes.ZOMBIE.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         attacker.snapTo(mob.position().add(1, 0, 0));
         var damage = bypass ? mob.damageSources().magic() : mob.damageSources().mobAttack(attacker);
         check(damage.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR) == bypass, "damage type");
@@ -219,27 +220,28 @@ public final class GameplayTests {
         var level = helper.getLevel();
         var mob = danshi(helper);
         var owner = bind(helper, mob);
-        var first = EntityType.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
-        var second = EntityType.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+        var first = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+        var second = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
         first.snapTo(mob.position().add(1, 0, 0));
         second.snapTo(mob.position().add(0, 0, 1));
         check(!mob.wantsToAttack(owner, owner), "attacking owner");
-        check(!mob.wantsToAttack(EntityType.CREEPER.create(level, EntitySpawnReason.COMMAND), owner), "creeper");
-        check(!mob.wantsToAttack(EntityType.GHAST.create(level, EntitySpawnReason.COMMAND), owner), "ghast");
-        var horse = EntityType.HORSE.create(level, EntitySpawnReason.COMMAND);
+        check(!mob.wantsToAttack(EntityTypes.CREEPER.create(level, EntitySpawnReason.COMMAND), owner), "creeper");
+        check(!mob.wantsToAttack(EntityTypes.GHAST.create(level, EntitySpawnReason.COMMAND), owner), "ghast");
+        var horse = EntityTypes.HORSE.create(level, EntitySpawnReason.COMMAND);
         horse.setTamed(true);
         check(!mob.wantsToAttack(horse, owner), "tamed horse");
         var pet = danshi(helper);
         bind(helper, pet);
         check(!mob.wantsToAttack(pet, owner), "tamed animal");
         owner.setLastHurtMob(first);
-        owner.setLastHurtByMob(second);
+        // Vanilla checks the damage source as well as the last attacker.
+        check(owner.hurtServer(level, owner.damageSources().mobAttack(second), 1), "owner hit");
         selector(mob, "targetSelector").tick();
         check(mob.getTarget() == first, "owner attack priority");
 
         var guard = danshi(helper);
         var guarded = bind(helper, guard);
-        guarded.setLastHurtByMob(second);
+        check(guarded.hurtServer(level, guarded.damageSources().mobAttack(second), 1), "guarded owner hit");
         guard.setLastHurtByMob(first);
         selector(guard, "targetSelector").tick();
         check(guard.getTarget() == second, "defense priority");
@@ -253,7 +255,7 @@ public final class GameplayTests {
         var scout = danshi(helper);
         bind(helper, scout);
         var goals = selector(scout, "targetSelector");
-        var skeleton = EntityType.SKELETON.create(level, EntitySpawnReason.COMMAND);
+        var skeleton = EntityTypes.SKELETON.create(level, EntitySpawnReason.COMMAND);
         skeleton.snapTo(second.position());
         try {
             check(level.addFreshEntity(first), "zombie spawn");

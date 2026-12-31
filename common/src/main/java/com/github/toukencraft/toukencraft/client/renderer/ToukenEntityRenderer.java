@@ -1,5 +1,6 @@
 package com.github.toukencraft.toukencraft.client.renderer;
 
+import com.github.toukencraft.toukencraft.data.ToukenEnum;
 import com.github.toukencraft.toukencraft.entity.ToukenEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HumanoidModel;
@@ -23,6 +24,10 @@ public class ToukenEntityRenderer extends HumanoidMobRenderer<ToukenEntity, Huma
 
     /** モデルのテクスチャの場所 */
     protected final Identifier textureLocation;
+
+    public static EntityRendererProvider<ToukenEntity> provider(ToukenEnum touken) {
+        return context -> new ToukenEntityRenderer(context, touken.property.textureLocation(), touken.property.height());
+    }
 
     public ToukenEntityRenderer(EntityRendererProvider.Context context, Identifier textureLocation, float height) {
         super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5f);

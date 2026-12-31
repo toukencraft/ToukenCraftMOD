@@ -231,12 +231,6 @@ public final class ToukenEntity extends TamableAnimal implements InventoryCarrie
     }
 
     @Override
-    public void aiStep() {
-        super.aiStep();
-        updateSwingTime();
-    }
-
-    @Override
     public boolean isFood(ItemStack stack) {
         return false;
     }

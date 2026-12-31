@@ -46,7 +46,7 @@ public final class NeoForgePlatform implements ToukenCraftPlatform {
     @SuppressWarnings("unchecked")
     private <T> DeferredRegister<T> registerFor(Registry<T> registry) {
         return (DeferredRegister<T>) registers.computeIfAbsent(registry, ignored -> {
-            DeferredRegister<T> created = DeferredRegister.create(registry, ToukenCraft.MOD_ID);
+            DeferredRegister<T> created = DeferredRegister.create(registry.key(), ToukenCraft.MOD_ID);
             created.register(eventBus);
             return created;
         });

@@ -4,9 +4,9 @@ import com.github.toukencraft.toukencraft.ToukenCraft;
 import com.github.toukencraft.toukencraft.entity.ToukenEntity;
 import com.github.toukencraft.toukencraft.menu.ToukenGuiMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -30,13 +30,13 @@ public class ToukenGuiScreen extends AbstractContainerScreen<ToukenGuiMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
 
         var offsetX = (this.width - this.imageWidth) / 2;
         var offsetY = (this.height - this.imageHeight) / 2;
         guiGraphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 BACKGROUND_LOCATION,
                 offsetX, offsetY,
                 0, 0,
@@ -52,7 +52,7 @@ public class ToukenGuiScreen extends AbstractContainerScreen<ToukenGuiMenu> {
             /* 刀剣のスロット類を開始するy座標 */
             final int yOffset1 = 18;
 
-            InventoryScreen.extractEntityInInventoryFollowsMouse(
+            EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
                     guiGraphics,
                     offsetX + xOffset1 + slotSize,
                     offsetY + yOffset1,
@@ -60,8 +60,6 @@ public class ToukenGuiScreen extends AbstractContainerScreen<ToukenGuiMenu> {
                     offsetY + yOffset1 + 3 * slotSize - 2,
                     20,
                     0f,
-                    mouseX,
-                    mouseY,
                     entity
             );
         }

@@ -17,7 +17,7 @@ public class ToukenEquipmentSlot extends Slot {
 
     public ToukenEquipmentSlot(Container container, LivingEntity owner, EquipmentSlot equipmentSlot,
                                int slot, int x, int y, Identifier emptyIcon) {
-        super(container, slot, x, y);
+        super(container, slot, x, y, Slot.Section.EQUIPMENT);
         this.owner = owner;
         this.equipmentSlot = equipmentSlot;
         this.emptyIcon = emptyIcon;

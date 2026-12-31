@@ -28,7 +28,7 @@ public final class TestWorld {
         for (int x = -12; x <= 12; x++) {
             for (int z = -18; z <= 18; z++) {
                 var block = (Math.abs(x) == 12 || Math.abs(z) == 18) ? Blocks.SMOOTH_STONE
-                        : (z % 5 == 0 ? Blocks.LIGHT_GRAY_CONCRETE : Blocks.WHITE_CONCRETE);
+                        : (z % 5 == 0 ? Blocks.CONCRETE.lightGray() : Blocks.CONCRETE.white());
                 level.setBlockAndUpdate(floor(x, z), block.defaultBlockState());
                 for (int h = 1; h <= 5; h++) {
                     var pos = floor(x, z).above(h);

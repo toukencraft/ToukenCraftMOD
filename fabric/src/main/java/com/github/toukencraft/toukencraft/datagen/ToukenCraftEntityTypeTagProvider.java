@@ -6,8 +6,6 @@ import com.github.toukencraft.toukencraft.init.ToukenCraftEntities;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 
@@ -25,9 +23,9 @@ public class ToukenCraftEntityTypeTagProvider extends FabricTagsProvider.EntityT
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
-        valueLookupBuilder(DANSHI_ENTITY_TYPES).add(ToukenCraftEntities.TOUKEN_DANSHI.entrySet().stream()
-                .filter(entry -> entry.getKey() != ToukenEnum.TEST)
-                .map(entry -> entry.getValue().get())
-                .toArray(EntityType[]::new));
+        var tag = builder(DANSHI_ENTITY_TYPES);
+        ToukenCraftEntities.TOUKEN_DANSHI.forEach((touken, handle) -> {
+            if (touken != ToukenEnum.TEST) tag.add(handle.get().builtInRegistryHolder().key());
+        });
     }
 }

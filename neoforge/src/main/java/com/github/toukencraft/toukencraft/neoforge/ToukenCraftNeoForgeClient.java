@@ -4,13 +4,14 @@ import com.github.toukencraft.toukencraft.ToukenCraft;
 import com.github.toukencraft.toukencraft.client.gui.ToukenGuiScreen;
 import com.github.toukencraft.toukencraft.client.renderer.ToukenEntityRenderer;
 import com.github.toukencraft.toukencraft.data.ToukenEnum;
-import com.github.toukencraft.toukencraft.init.ToukenCraftEntities;
 import com.github.toukencraft.toukencraft.init.ToukenCraftMenus;
+import com.github.toukencraft.toukencraft.menu.ToukenGuiMenu;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 @EventBusSubscriber(value = Dist.CLIENT, modid = ToukenCraft.MOD_ID)
 public final class ToukenCraftNeoForgeClient {
@@ -18,17 +19,14 @@ public final class ToukenCraftNeoForgeClient {
     }
 
     @SubscribeEvent
-    public static void registerScreens(RegisterMenuScreensEvent event) {
-        event.register(ToukenCraftMenus.TOUKEN_INVENTORY.get(), ToukenGuiScreen::new);
-    }
-
-    @SubscribeEvent
-    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        for (var touken : ToukenEnum.values()) {
-            event.registerEntityRenderer(
-                    ToukenCraftEntities.TOUKEN_DANSHI.get(touken).get(),
-                    context -> new ToukenEntityRenderer(context, touken.property.textureLocation(), touken.property.height())
-            );
-        }
+    public static void registerClientTypes(RegisterEvent event) {
+        event.register(ClientRegistries.MENU_SCREEN, ToukenCraftMenus.INVENTORY_KEY.identifier(),
+                () -> (MenuScreens.ScreenConstructor<ToukenGuiMenu, ToukenGuiScreen>) ToukenGuiScreen::new);
+        event.register(ClientRegistries.ENTITY_RENDERER, registry -> {
+            for (var touken : ToukenEnum.values()) {
+                registry.register(ToukenCraft.id(touken.property.entityIdentifier()),
+                        ToukenEntityRenderer.provider(touken));
+            }
+        });
     }
 }

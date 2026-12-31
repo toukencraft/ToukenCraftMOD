@@ -38,8 +38,8 @@ public final class ScenarioScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, float partial) {
-        super.extractRenderState(graphics, x, y, partial);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         graphics.centeredText(font, title, width / 2, height / 2 - 94, 0xffffffff);
     }
 }

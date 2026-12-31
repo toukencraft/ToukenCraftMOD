@@ -19,6 +19,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 
 public final class ReconnectTest {
@@ -26,7 +27,7 @@ public final class ReconnectTest {
         if (!ok) throw new IllegalStateException("reconnect: " + message);
     }
 
-    // The 26.1.2 mock server player has the connection required by PlayerList.remove.
+    // The mock server player has the connection required by PlayerList.remove.
     @SuppressWarnings("removal")
     public static void run(GameTestHelper helper) {
         var level = helper.getLevel();
@@ -35,7 +36,7 @@ public final class ReconnectTest {
         var first = helper.makeMockServerPlayerInLevel();
         // Reuse the profile only within this run so stale player files cannot satisfy the test.
         var profile = first.getGameProfile();
-        var pos = helper.absolutePos(new BlockPos(2, 3, 2)).getBottomCenter();
+        var pos = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 3, 2)));
         first.snapTo(pos.add(1, 0, 0));
 
         var stored = MigrationTest.blade();
@@ -59,6 +60,10 @@ public final class ReconnectTest {
         check(mob.mayOpen(first), "initial owner");
         MigrationTest.checkSlots(mob);
 
+        // PrepareSpawnTask needs this area. Generate it before the uncapped GameTest
+        // tick loop can outrun asynchronous chunk generation on a busy machine.
+        ChunkPos.rangeClosed(first.chunkPosition(), PrepareSpawnTask.PREPARE_CHUNK_RADIUS)
+                .forEach(chunk -> level.getChunk(chunk.x(), chunk.z()));
         players.remove(first);
         check(players.getPlayer(profile.id()) == null && first.isRemoved(), "logout");
         var login = new PrepareSpawnTask(server, new NameAndId(profile));

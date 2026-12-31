@@ -37,16 +37,16 @@ public final class ToukenGuiMenu extends AbstractContainerMenu {
         cargo = entity == null ? new SimpleContainer(BladeContents.SIZE) : entity.getInventory();
         cargo.startOpen(inventory.player);
         for (int i = 0; i < BladeContents.SIZE; i++) {
-            addSlot(new Slot(cargo, i, 80 + i % 5 * 18, 18 + i / 5 * 18));
+            addSlot(new Slot(cargo, i, 80 + i % 5 * 18, 18 + i / 5 * 18, Slot.Section.CONTAINER));
         }
         addStandardInventorySlots(inventory, 8, 84);
         var blade = entity == null ? new SimpleContainer(1) : entity.createEquipmentSlotContainer(EquipmentSlot.MAINHAND);
-        addSlot(new Slot(blade, 0, 8, 18) {
+        addSlot(new Slot(blade, 0, 8, 18, Slot.Section.EQUIPMENT) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
             @Override public boolean mayPickup(Player player) { return false; }
         });
         if (entity == null) {
-            addSlot(new Slot(new SimpleContainer(1), 0, 8, 36));
+            addSlot(new Slot(new SimpleContainer(1), 0, 8, 36, Slot.Section.EQUIPMENT));
         } else {
             addSlot(new ToukenEquipmentSlot(entity.createEquipmentSlotContainer(EquipmentSlot.CHEST),
                     entity, EquipmentSlot.CHEST, 0, 8, 36, ToukenCraft.id("container/slot/tousou")) {
