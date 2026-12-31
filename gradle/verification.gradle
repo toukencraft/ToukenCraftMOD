@@ -13,6 +13,9 @@ if ([gameTests, clientSmoke, manualTests].count(true) > 1) {
 configure(subprojects.findAll { it.name != 'common' }) {
     def fabric = name == 'fabric'
     if (gameTests) {
+        tasks.matching { it.name == (fabric ? 'runGameTest' : 'runGameTestServer') }.configureEach {
+            timeout = Duration.ofMinutes(5)
+        }
         sourceSets.main.java.srcDirs rootProject.file('common/src/gametest/java'), 'src/gametest/java'
         sourceSets.main.resources.srcDir rootProject.file('common/src/gametest/resources')
     }

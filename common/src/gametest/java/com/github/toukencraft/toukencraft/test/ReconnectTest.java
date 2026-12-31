@@ -5,7 +5,6 @@ import com.github.toukencraft.toukencraft.data.ToukenEnum;
 import com.github.toukencraft.toukencraft.init.ToukenCraftEntities;
 import com.github.toukencraft.toukencraft.item.BladeContents;
 import io.netty.channel.embedded.EmbeddedChannel;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
@@ -33,8 +32,9 @@ public final class ReconnectTest {
         var first = helper.makeMockServerPlayerInLevel();
         // Reuse the profile only within this run so stale player files cannot satisfy the test.
         var profile = first.getGameProfile();
-        var pos = helper.absolutePos(new BlockPos(2, 3, 2)).getBottomCenter();
-        first.snapTo(pos.add(1, 0, 0));
+        // 1.21.8 waits synchronously for the 3x3 chunks around the saved position.
+        // Stay in the area already loaded by the first login, even at chunk boundaries.
+        var pos = first.position().add(0, 2, 0);
 
         var stored = MigrationTest.blade();
         stored.set(DataComponents.CUSTOM_NAME, Component.literal("Stored"));
@@ -57,6 +57,7 @@ public final class ReconnectTest {
         check(mob.mayOpen(first), "initial owner");
         MigrationTest.checkSlots(mob);
 
+        ToukenCraft.LOGGER.info("Reconnect: saving player in {}", first.chunkPosition());
         players.remove(first);
         check(players.getPlayer(profile.getId()) == null && first.isRemoved(), "logout");
         helper.startSequence().thenExecute(() -> {
@@ -65,6 +66,7 @@ public final class ReconnectTest {
             try {
                 var cookie = CommonListenerCookie.createInitial(profile, false);
                 var second = new ServerPlayer(server, server.overworld(), profile, cookie.clientInformation());
+                ToukenCraft.LOGGER.info("Reconnect: loading saved player");
                 players.placeNewPlayer(connection, second, cookie);
                 check(second != first && players.getPlayer(profile.getId()) == second, "same UUID, new session");
                 check(ItemStack.matches(stored, second.getInventory().getItem(9)), "stored blade and cargo");
