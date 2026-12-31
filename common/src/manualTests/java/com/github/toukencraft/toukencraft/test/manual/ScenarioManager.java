@@ -44,8 +44,8 @@ public final class ScenarioManager {
         }
         if (revision != request) {
             revision = request;
+            TestWorld.reset(p.level(), check);
             TestPlayer.reset(p);
-            TestWorld.reset(p.level());
             scenario = entry.factory.get();
             scenario.setup(p);
             p.connection.send(new ClientboundSetHeldSlotPacket(0));

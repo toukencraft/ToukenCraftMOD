@@ -24,7 +24,7 @@ public final class ManifestScenario implements Scenario {
     public void setup(ServerPlayer p) {
         p.setItemInHand(InteractionHand.MAIN_HAND, TestEntities.blade(ToukenEnum.KASHUU_KIYOMITSU));
         p.setItemInHand(InteractionHand.OFF_HAND, TestEntities.blade(ToukenEnum.KASEN_KANESADA));
-        var floor = TestWorld.floor(0, 2);
+        var floor = TestWorld.floor(p.level(), 0, 2);
         p.level().setBlockAndUpdate(floor, Blocks.GOLD_BLOCK.defaultBlockState());
         if (blocked) p.level().setBlockAndUpdate(floor.above(2), Blocks.GLASS.defaultBlockState());
         TestPlayer.move(p, 0, 0, blocked ? 39 : 24);
@@ -33,7 +33,7 @@ public final class ManifestScenario implements Scenario {
     @Override
     public void tick(ServerPlayer p, int t) {
         if (t == 20) {
-            var pos = TestWorld.floor(0, 2);
+            var pos = TestWorld.floor(p.level(), 0, 2);
             var hit = new BlockHitResult(Vec3.atCenterOf(pos).add(0, .5, 0), Direction.UP, pos, false);
             p.gameMode.useItemOn(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
             var found = p.level().getEntitiesOfClass(ToukenEntity.class, new AABB(pos.above()).inflate(.5));
