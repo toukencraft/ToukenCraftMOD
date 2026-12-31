@@ -10,6 +10,7 @@ import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -51,7 +52,9 @@ public final class ManualTests {
             var settings = new LevelSettings(TestWorld.NAME, GameType.CREATIVE,
                     new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true, WorldDataConfiguration.DEFAULT);
             flows.createFreshLevel(TestWorld.NAME, settings, new WorldOptions(42L, false, false),
-                    WorldPresets::createTestWorldDimensions, new TitleScreen());
+                    registries -> registries.lookupOrThrow(Registries.WORLD_PRESET)
+                            .getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
+                    new TitleScreen());
         }
     }
 

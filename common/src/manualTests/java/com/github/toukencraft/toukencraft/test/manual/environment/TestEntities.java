@@ -34,7 +34,7 @@ public final class TestEntities {
     public static <T extends Entity> T spawn(ServerPlayer p, EntityType<T> type, double x, double z) {
         var entity = type.create(p.level(), EntitySpawnReason.COMMAND);
         if (entity == null) throw new IllegalStateException("Cannot create " + type);
-        entity.snapTo(x + .5, TestWorld.Y, z + .5, 180, 0);
+        entity.snapTo(x + .5, TestWorld.feetY(p.level()), z + .5, 180, 0);
         if (!p.level().addFreshEntity(entity)) throw new IllegalStateException("Cannot add " + type);
         return entity;
     }

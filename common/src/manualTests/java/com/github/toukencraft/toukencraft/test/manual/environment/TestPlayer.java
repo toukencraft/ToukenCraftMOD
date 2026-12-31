@@ -19,6 +19,6 @@ public final class TestPlayer {
     }
 
     public static void move(ServerPlayer p, double x, double z, float pitch) {
-        p.teleportTo(p.level(), x + .5, TestWorld.Y, z + .5, Set.of(), 0, pitch, false);
+        p.teleportTo(p.level(), x + .5, TestWorld.feetY(p.level()), z + .5, Set.of(), 0, pitch, false);
     }
 }
