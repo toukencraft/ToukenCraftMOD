@@ -23,6 +23,7 @@ import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -69,23 +70,19 @@ public final class MigrationTest {
         return player.getMainHandItem().useOn(new UseOnContext(player, HAND, hit));
     }
 
-    private static void checkDrops(ServerLevel level, BlockPos pos) {
-        checkDrops(level, pos, 12);
-    }
-
-    private static void checkDrops(ServerLevel level, BlockPos pos, int expectedDamage) {
+    private static void checkDrops(ServerLevel level, BlockPos pos, int expectedDamage, String scenario) {
         int dirt = 0;
         int armor = 0;
         for (var item : level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(5))) {
             var stack = item.getItem();
             if (stack.is(Items.DIRT)) dirt += stack.getCount();
             else if (stack.is(ToukenCraftItems.TOUSOU.get(TousouEnum.GOLD).get())) {
-                check(stack.getDamageValue() == expectedDamage, "dropped armor durability");
+                check(stack.getDamageValue() == expectedDamage, scenario + ": dropped armor durability");
                 armor += stack.getCount();
-            } else throw new IllegalStateException("unexpected drop " + stack);
+            } else throw new IllegalStateException(scenario + ": unexpected drop " + stack);
             item.discard();
         }
-        check(dirt == 5 && armor == 1, "expected five dirt and one armor, got " + dirt + " and " + armor);
+        check(dirt == 5 && armor == 1, scenario + ": expected five dirt and one armor, got " + dirt + " and " + armor);
     }
 
     private static void interactions(GameTestHelper helper, ServerPlayer owner, ToukenEntity mob) {
@@ -157,12 +154,15 @@ public final class MigrationTest {
             check(BladeHealth.remaining(health, 40, max) == remaining, "round trip: " + remaining);
         }
         ServerLevel level = helper.getLevel();
-        BlockPos floor = helper.absolutePos(new BlockPos(1, 2, 1));
+        // GameTest waits for the structure chunk only. Both death and blade-break
+        // drops must be visible to entity queries in the same tick.
+        BlockPos floor = helper.absolutePos(new BlockPos(0, 2, 0));
+        BlockPos beside = ChunkPos.containing(floor).contains(floor.east()) ? floor.east() : floor.west();
         for (int i = 1; i <= 4; i++) level.setBlockAndUpdate(floor.above(i), Blocks.AIR.defaultBlockState());
         level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
         var owner = helper.makeMockServerPlayerInLevel();
         owner.getAbilities().instabuild = false;
-        owner.snapTo(floor.above().east().getBottomCenter());
+        owner.snapTo(beside.above().getBottomCenter());
         var sword = blade();
         sword.setDamageValue(max - 1);
         pack(sword);
@@ -210,7 +210,7 @@ public final class MigrationTest {
                     .getOrThrow(Enchantments.VANISHING_CURSE), 1);
             next.getInventory().setItem(1, cursed);
             next.kill(level);
-            checkDrops(level, floor);
+            checkDrops(level, floor, 12, "death with mob_drops disabled");
             level.getGameRules().set(GameRules.MOB_DROPS, true, level.getServer());
             var offhand = blade();
             pack(offhand);
@@ -223,7 +223,7 @@ public final class MigrationTest {
             last.hurtServer(level, level.damageSources().playerAttack(owner), 1000);
             check(!last.isAlive(), "player kill");
             check(level.getEntitiesOfClass(ExperienceOrb.class, new AABB(floor).inflate(5)).isEmpty(), "no XP");
-            checkDrops(level, floor, 12 + 250);
+            checkDrops(level, floor, 12 + 250, "player kill");
         } finally {
             level.getGameRules().set(GameRules.MOB_DROPS, drops, level.getServer());
         }
@@ -235,7 +235,7 @@ public final class MigrationTest {
             if (mining) weapon.mineBlock(level, Blocks.STONE.defaultBlockState(), floor, owner);
             else weapon.postHurtEnemy(next, owner);
             check(weapon.isEmpty(), "weapon broke");
-            checkDrops(level, floor);
+            checkDrops(level, floor, 12, mining ? "blade broke mining" : "blade broke attacking");
         }
         ToukenCraft.LOGGER.info("Migration checks passed, including all {} durability values", max);
         helper.succeed();
