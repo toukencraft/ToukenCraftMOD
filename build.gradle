@@ -8,9 +8,11 @@ subprojects {
         toolchain.languageVersion = JavaLanguageVersion.of(java_version)
         withSourcesJar()
     }
-    // The NeoForge jar uses Mojang class names that changed in 1.21.11.
-    def firstMinecraft = project.name == 'fabric' ? fabric_minecraft_min_version : minecraft_version
-    base.archivesName = "${mod_id}-${project.name}-${firstMinecraft}"
+    base.archivesName = mod_id
+    def jarVersion = "${project.version}+${minecraft_version}-${project.name}"
+    tasks.withType(AbstractArchiveTask).configureEach {
+        archiveVersion = jarVersion
+    }
     repositories { mavenCentral() }
     tasks.withType(JavaCompile).configureEach {
         options.release = java_version as int
