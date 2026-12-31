@@ -8,7 +8,7 @@ subprojects {
         toolchain.languageVersion = JavaLanguageVersion.of(java_version)
         withSourcesJar()
     }
-    base.archivesName = "${mod_id}-${project.name}-${minecraft_version}"
+    base.archivesName = "${mod_id}-${project.name}-${minecraft_min_version}"
     repositories { mavenCentral() }
     tasks.withType(JavaCompile).configureEach {
         options.release = java_version as int
@@ -29,8 +29,8 @@ subprojects {
         tasks.named('processResources') {
             from shared.tasks.named('processResources')
             def info = [version: project.version, description: mod_description]
-            ['mod_id','mod_name','mod_author','license','java_version','minecraft_version',
-             'fabric_version','fabric_loader_version','neoforge_version','neoforge_loader_version_range'].each {
+            ['mod_id','mod_name','mod_author','license','java_version','minecraft_version','minecraft_min_version',
+             'fabric_api_min_version','fabric_loader_version','neoforge_min_version','neoforge_loader_version_range'].each {
                 info[it] = project.property(it)
             }
             inputs.properties(info)
