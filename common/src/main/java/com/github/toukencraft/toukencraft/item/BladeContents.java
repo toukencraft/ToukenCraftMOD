@@ -26,7 +26,7 @@ public final class BladeContents {
     }
 
     public static ItemStack restore(ItemContainerContents contents, SimpleContainer cargo) {
-        var items = contents.allItemsCopyStream().toList();
+        var items = contents.itemCopies().toList();
         cargo.clearContent();
         for (int i = 0; i < Math.min(SIZE, items.size()); i++) cargo.setItem(i, items.get(i));
         return items.size() > SIZE ? items.get(SIZE) : ItemStack.EMPTY;
