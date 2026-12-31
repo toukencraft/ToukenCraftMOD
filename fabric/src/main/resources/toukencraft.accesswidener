@@ -1,3 +1,3 @@
 accessWidener v2 named
-# Mob.interact is final in 1.21.9 and 1.21.10. Check ownership before vanilla handles name tags.
+# Mob.interact is final in 1.21.6 through 1.21.8. Check ownership before vanilla handles name tags.
 extendable method net/minecraft/world/entity/Mob interact (Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;

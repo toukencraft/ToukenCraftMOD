@@ -21,10 +21,10 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.*;
-import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Ghast;
-import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
+import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -113,7 +113,7 @@ public final class ToukenEntity extends TamableAnimal implements InventoryCarrie
 
     public boolean mayOpen(Player player) {
         return isAlive() && player.isAlive() && player.level() == level()
-                && isOwnedBy(player) && player.isWithinEntityInteractionRange(this, 4.0);
+                && isOwnedBy(player) && player.canInteractWithEntity(this, 4.0);
     }
 
     @Override

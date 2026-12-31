@@ -5,11 +5,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 
@@ -22,26 +21,23 @@ public class ToukenEntityRenderer extends HumanoidMobRenderer<ToukenEntity, Huma
     protected final float height;
 
     /** モデルのテクスチャの場所 */
-    protected final Identifier textureLocation;
+    protected final ResourceLocation textureLocation;
 
-    public ToukenEntityRenderer(EntityRendererProvider.Context context, Identifier textureLocation, float height) {
+    public ToukenEntityRenderer(EntityRendererProvider.Context context, ResourceLocation textureLocation, float height) {
         super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5f);
         this.textureLocation = textureLocation;
         this.height = height;
 
         addLayer(new HumanoidArmorLayer<>(
                 this,
-                ArmorModelSet.bake(
-                        ModelLayers.PLAYER_ARMOR,
-                        context.getModelSet(),
-                        HumanoidModel::new
-                ),
+                new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)),
+                new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)),
                 context.getEquipmentRenderer()
         ));
     }
 
     @Override
-    public @NotNull Identifier getTextureLocation(HumanoidRenderState renderState) {
+    public @NotNull ResourceLocation getTextureLocation(HumanoidRenderState renderState) {
         return textureLocation;
     }
 

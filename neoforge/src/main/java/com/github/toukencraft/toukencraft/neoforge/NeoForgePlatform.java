@@ -54,7 +54,7 @@ public final class NeoForgePlatform implements ToukenCraftPlatform {
 
     @Override
     public <B, T extends B> RegistryHandle<T> register(Registry<B> registry, ResourceKey<B> key, Supplier<T> factory) {
-        var holder = registerFor(registry).register(key.identifier().getPath(), factory);
+        var holder = registerFor(registry).register(key.location().getPath(), factory);
         return holder::get;
     }
 

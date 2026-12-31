@@ -1,6 +1,6 @@
 package com.github.toukencraft.toukencraft.data;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Mob;
@@ -20,7 +20,7 @@ import net.minecraft.world.item.ToolMaterial;
 public record ToukenProperty(
         String itemIdentifier,
         String entityIdentifier,
-        Identifier textureLocation,
+        ResourceLocation textureLocation,
         ToukenType toukenType,
         float height
 ) {

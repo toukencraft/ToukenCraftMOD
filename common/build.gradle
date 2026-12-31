@@ -2,6 +2,9 @@ plugins {
     id 'net.neoforged.moddev'
 }
 
-neoForge { neoFormVersion = neo_form_version }
+neoForge {
+    neoFormVersion = neo_form_version
+    accessTransformers.from(rootProject.file('neoforge/src/main/resources/META-INF/accesstransformer.cfg'))
+}
 sourceSets.main.resources.srcDir 'src/generated/resources'
 sourceSets.main.resources.exclude '.cache/**'

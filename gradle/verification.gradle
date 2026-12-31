@@ -117,6 +117,9 @@ configure(subprojects.findAll { it.name != 'common' }) {
                     def widener = json.parseText(read(metadata)).accessWidener
                     assert read(widener).readLines().first().tokenize().last() == 'intermediary'
                 }
+                if (!isFabric) {
+                    assert read('META-INF/accesstransformer.cfg').contains('public-f net.minecraft.world.entity.Mob interact(')
+                }
                 def tags = ['item/touken': 5, 'item/uchiko': 1, 'item/tousou': 3, 'entity_type/danshi': 5]
                 tags.each { key, size ->
                     def entries = json.parseText(read("data/toukencraft/tags/${key}.json")).values

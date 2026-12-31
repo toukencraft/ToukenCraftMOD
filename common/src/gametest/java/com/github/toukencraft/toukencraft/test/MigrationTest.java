@@ -30,7 +30,7 @@ import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -156,7 +156,7 @@ public final class MigrationTest {
         // GameTest waits for the structure chunk only. Both death and blade-break
         // drops must be visible to entity queries in the same tick.
         BlockPos floor = helper.absolutePos(new BlockPos(0, 2, 0));
-        BlockPos beside = new ChunkPos(floor).contains(floor.east()) ? floor.east() : floor.west();
+        BlockPos beside = new ChunkPos(floor).equals(new ChunkPos(floor.east())) ? floor.east() : floor.west();
         for (int i = 1; i <= 4; i++) level.setBlockAndUpdate(floor.above(i), Blocks.AIR.defaultBlockState());
         level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
         var owner = helper.makeMockServerPlayerInLevel();
@@ -201,16 +201,16 @@ public final class MigrationTest {
         var next = level.getEntitiesOfClass(ToukenEntity.class, new AABB(floor).inflate(4)).getFirst();
         checkSlots(next);
         check(next.getTags().contains("tc_check") && !next.getUUID().equals(mob.getUUID()), "identity");
-        boolean drops = level.getGameRules().get(GameRules.MOB_DROPS);
+        boolean drops = level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT);
         try {
-            level.getGameRules().set(GameRules.MOB_DROPS, false, level.getServer());
+            level.getGameRules().getRule(GameRules.RULE_DOMOBLOOT).set(false, level.getServer());
             var cursed = new ItemStack(Items.IRON_SWORD);
             cursed.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
                     .getOrThrow(Enchantments.VANISHING_CURSE), 1);
             next.getInventory().setItem(1, cursed);
             next.kill(level);
             checkDrops(level, floor, 12, "death with mob_drops disabled");
-            level.getGameRules().set(GameRules.MOB_DROPS, true, level.getServer());
+            level.getGameRules().getRule(GameRules.RULE_DOMOBLOOT).set(true, level.getServer());
             var offhand = blade();
             pack(offhand);
             owner.setItemInHand(InteractionHand.OFF_HAND, offhand);
@@ -224,7 +224,7 @@ public final class MigrationTest {
             check(level.getEntitiesOfClass(ExperienceOrb.class, new AABB(floor).inflate(5)).isEmpty(), "no XP");
             checkDrops(level, floor, 12 + 250, "player kill");
         } finally {
-            level.getGameRules().set(GameRules.MOB_DROPS, drops, level.getServer());
+            level.getGameRules().getRule(GameRules.RULE_DOMOBLOOT).set(drops, level.getServer());
         }
         for (boolean mining : new boolean[] {false, true}) {
             var weapon = blade();

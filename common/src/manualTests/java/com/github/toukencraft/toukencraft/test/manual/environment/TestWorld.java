@@ -6,7 +6,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.phys.AABB;
 
 public final class TestWorld {
@@ -17,10 +17,10 @@ public final class TestWorld {
     public static void reset(ServerLevel level) {
         var server = level.getServer();
         server.setDifficulty(Difficulty.NORMAL, true);
-        level.getGameRules().set(GameRules.SPAWN_MOBS, false, server);
-        level.getGameRules().set(GameRules.ADVANCE_TIME, false, server);
-        level.getGameRules().set(GameRules.ADVANCE_WEATHER, false, server);
-        level.getGameRules().set(GameRules.SHOW_ADVANCEMENT_MESSAGES, false, server);
+        level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
+        level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, server);
+        level.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, server);
+        level.getGameRules().getRule(GameRules.RULE_ANNOUNCE_ADVANCEMENTS).set(false, server);
         level.setWeatherParameters(6000, 0, false, false);
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set noon");
         var area = new AABB(-40, Y - 6, -40, 41, Y + 30, 41);

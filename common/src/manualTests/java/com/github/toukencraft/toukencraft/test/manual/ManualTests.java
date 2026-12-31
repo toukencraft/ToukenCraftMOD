@@ -17,7 +17,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import org.lwjgl.glfw.GLFW;
@@ -71,11 +71,11 @@ public final class ManualTests {
         int x = (screen.width - 176) / 2 + slot.x + 8;
         int y = (screen.height - 166) / 2 + slot.y + 8;
         var state = new GuiRenderState();
-        var graphics = new GuiGraphics(game, state, x, y);
+        var graphics = new GuiGraphics(game, state);
         screen.render(graphics, x, y, 0);
         int[] lines = {0};
         state.forEachText(text -> lines[0]--);
-        graphics.renderDeferredElements();
+        graphics.renderDeferredTooltip();
         state.forEachText(text -> lines[0]++);
         if (lines[0] <= 0) throw new IllegalStateException("Missing inventory tooltip");
         ToukenCraft.LOGGER.info("Inventory tooltip rendered: {} lines", lines[0]);
@@ -110,7 +110,7 @@ public final class ManualTests {
         }
         int key = 0;
         for (int k = GLFW.GLFW_KEY_F6; k <= GLFW.GLFW_KEY_F10; k++) {
-            if (InputConstants.isKeyDown(game.getWindow(), k)) key = k;
+            if (InputConstants.isKeyDown(game.getWindow().getWindow(), k)) key = k;
         }
         if (!CHECK && game.screen == null && key != previousKey) {
             switch (key) {

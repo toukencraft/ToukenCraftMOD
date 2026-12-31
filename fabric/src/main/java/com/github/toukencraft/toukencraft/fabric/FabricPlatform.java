@@ -43,7 +43,7 @@ public final class FabricPlatform implements ToukenCraftPlatform {
     @Override
     public RegistryHandle<MenuType<ToukenGuiMenu>> registerMenu(ResourceKey<MenuType<?>> key) {
         var type = new ExtendedScreenHandlerType<>(ToukenGuiMenu::new, ToukenGuiData.CODEC);
-        MenuType<ToukenGuiMenu> registered = Registry.register(BuiltInRegistries.MENU, key.identifier(), type);
+        MenuType<ToukenGuiMenu> registered = Registry.register(BuiltInRegistries.MENU, key.location(), type);
         return () -> registered;
     }
 

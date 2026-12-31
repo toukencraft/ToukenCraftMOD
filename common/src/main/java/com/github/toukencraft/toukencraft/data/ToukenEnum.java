@@ -1,7 +1,7 @@
 package com.github.toukencraft.toukencraft.data;
 
 import com.github.toukencraft.toukencraft.ToukenCraft;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 
 /** 刀剣男士の一覧 */
@@ -34,7 +34,7 @@ public enum ToukenEnum {
     TEST(new ToukenProperty(
             "dummy",
             "dummy",
-            Identifier.fromNamespaceAndPath("minecraft", "textures/entity/player/wide/steve.png"),
+            ResourceLocation.fromNamespaceAndPath("minecraft", "textures/entity/player/wide/steve.png"),
             ToukenType.UCHIGATANA,
             2f
     ));
@@ -49,7 +49,7 @@ public enum ToukenEnum {
         this(new ToukenProperty(
                 identifier,
                 identifier,
-                Identifier.fromNamespaceAndPath(
+                ResourceLocation.fromNamespaceAndPath(
                         ToukenCraft.MOD_ID,
                         String.format("textures/entity/%s.png", identifier)
                 ),

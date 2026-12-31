@@ -1,6 +1,6 @@
 package com.github.toukencraft.toukencraft.menu;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,10 +13,10 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 public class ToukenEquipmentSlot extends Slot {
     private final LivingEntity owner;
     private final EquipmentSlot equipmentSlot;
-    private final Identifier emptyIcon;
+    private final ResourceLocation emptyIcon;
 
     public ToukenEquipmentSlot(Container container, LivingEntity owner, EquipmentSlot equipmentSlot,
-                               int slot, int x, int y, Identifier emptyIcon) {
+                               int slot, int x, int y, ResourceLocation emptyIcon) {
         super(container, slot, x, y);
         this.owner = owner;
         this.equipmentSlot = equipmentSlot;
@@ -53,7 +53,7 @@ public class ToukenEquipmentSlot extends Slot {
     }
 
     @Override
-    public Identifier getNoItemIcon() {
+    public ResourceLocation getNoItemIcon() {
         return emptyIcon;
     }
 }

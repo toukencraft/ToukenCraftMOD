@@ -8,13 +8,13 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
 
 public class ToukenGuiScreen extends AbstractContainerScreen<ToukenGuiMenu> {
-    private static final Identifier BACKGROUND_LOCATION =
-            Identifier.fromNamespaceAndPath(ToukenCraft.MOD_ID, "textures/gui/container/inventory.png");
+    private static final ResourceLocation BACKGROUND_LOCATION =
+            ResourceLocation.fromNamespaceAndPath(ToukenCraft.MOD_ID, "textures/gui/container/inventory.png");
 
     private final ToukenEntity entity;
 

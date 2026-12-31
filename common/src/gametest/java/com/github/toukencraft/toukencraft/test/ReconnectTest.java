@@ -12,8 +12,7 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.network.CommonListenerCookie;
-import net.minecraft.server.network.config.PrepareSpawnTask;
-import net.minecraft.server.players.NameAndId;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -59,30 +58,28 @@ public final class ReconnectTest {
         MigrationTest.checkSlots(mob);
 
         players.remove(first);
-        check(players.getPlayer(profile.id()) == null && first.isRemoved(), "logout");
-        var login = new PrepareSpawnTask(server, new NameAndId(profile));
-        login.start(packet -> {});
-        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(login.tick(), "waiting for spawn"))
-                .thenExecute(() -> {
-                    var connection = new Connection(PacketFlow.SERVERBOUND);
-                    var channel = new EmbeddedChannel(connection);
-                    try {
-                        var second = login.spawnPlayer(connection, CommonListenerCookie.createInitial(profile, false));
-                        check(second != first && players.getPlayer(profile.id()) == second, "same UUID, new session");
-                        check(ItemStack.matches(stored, second.getInventory().getItem(9)), "stored blade and cargo");
-                        check(level.getEntity(mob.getUUID()) == mob && mob.mayOpen(second), "owner access");
-                        MigrationTest.checkSlots(mob);
-                        mob.interact(second, InteractionHand.MAIN_HAND);
-                        check(mob.isRemoved() && expectedContents.equals(second.getMainHandItem().get(DataComponents.CONTAINER)),
-                                "returned cargo and armor");
-                    } finally {
-                        var online = players.getPlayer(profile.id());
-                        if (online != null) players.remove(online);
-                        if (!mob.isRemoved()) mob.discard();
-                        login.close();
-                        channel.finishAndReleaseAll();
-                    }
-                    ToukenCraft.LOGGER.info("Reconnect checks passed");
-                }).thenSucceed();
+        check(players.getPlayer(profile.getId()) == null && first.isRemoved(), "logout");
+        helper.startSequence().thenExecute(() -> {
+            var connection = new Connection(PacketFlow.SERVERBOUND);
+            var channel = new EmbeddedChannel(connection);
+            try {
+                var cookie = CommonListenerCookie.createInitial(profile, false);
+                var second = new ServerPlayer(server, server.overworld(), profile, cookie.clientInformation());
+                players.placeNewPlayer(connection, second, cookie);
+                check(second != first && players.getPlayer(profile.getId()) == second, "same UUID, new session");
+                check(ItemStack.matches(stored, second.getInventory().getItem(9)), "stored blade and cargo");
+                check(level.getEntity(mob.getUUID()) == mob && mob.mayOpen(second), "owner access");
+                MigrationTest.checkSlots(mob);
+                mob.interact(second, InteractionHand.MAIN_HAND);
+                check(mob.isRemoved() && expectedContents.equals(second.getMainHandItem().get(DataComponents.CONTAINER)),
+                        "returned cargo and armor");
+            } finally {
+                var online = players.getPlayer(profile.getId());
+                if (online != null) players.remove(online);
+                if (!mob.isRemoved()) mob.discard();
+                channel.finishAndReleaseAll();
+            }
+            ToukenCraft.LOGGER.info("Reconnect checks passed");
+        }).thenSucceed();
     }
 }
