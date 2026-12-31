@@ -6,8 +6,6 @@ import com.github.toukencraft.toukencraft.init.ToukenCraftItems;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
@@ -31,11 +29,12 @@ public class ToukenCraftItemTagProvider extends FabricTagsProvider.ItemTagsProvi
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
-        valueLookupBuilder(TOUKEN_ITEMS).add(ToukenCraftItems.TOUKEN.entrySet().stream()
-                .filter(entry -> entry.getKey() != ToukenEnum.TEST)
-                .map(entry -> entry.getValue().get())
-                .toArray(Item[]::new));
-        valueLookupBuilder(UCHIKO_ITEMS).add(ToukenCraftItems.UCHIKO.get());
-        valueLookupBuilder(TOUSOU_ITEMS).add(ToukenCraftItems.TOUSOU.values().stream().map(handle -> handle.get()).toArray(Item[]::new));
+        var tag = builder(TOUKEN_ITEMS);
+        ToukenCraftItems.TOUKEN.forEach((touken, handle) -> {
+            if (touken != ToukenEnum.TEST) tag.add(handle.get().builtInRegistryHolder().key());
+        });
+        builder(UCHIKO_ITEMS).add(ToukenCraftItems.UCHIKO.get().builtInRegistryHolder().key());
+        var armor = builder(TOUSOU_ITEMS);
+        ToukenCraftItems.TOUSOU.values().forEach(handle -> armor.add(handle.get().builtInRegistryHolder().key()));
     }
 }

@@ -36,7 +36,7 @@ public final class ManualTests {
         revision++;
         preview = 0;
         if (!play) repeat = false;
-        Minecraft.getInstance().setScreen(null);
+        Minecraft.getInstance().gui.setScreen(null);
     }
 
     private static void open(Minecraft game) {
@@ -47,18 +47,18 @@ public final class ManualTests {
         ToukenCraft.LOGGER.info("Opening manual test world");
         var flows = game.createWorldOpenFlows();
         if (game.getLevelSource().levelExists(TestWorld.NAME)) {
-            flows.openWorld(TestWorld.NAME, () -> game.setScreen(new TitleScreen()));
+            flows.openWorld(TestWorld.NAME, () -> game.gui.setScreen(new TitleScreen()));
         } else {
             var settings = new LevelSettings(TestWorld.NAME, GameType.CREATIVE,
                     new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true, WorldDataConfiguration.DEFAULT);
             flows.createFreshLevel(TestWorld.NAME, settings, new WorldOptions(42L, false, false),
-                    WorldPresets::createFlatWorldDimensions, new TitleScreen());
+                    WorldPresets::createTestWorldDimensions, new TitleScreen());
         }
     }
 
     public static void tick(Minecraft game) {
-        if (!started && game.isGameLoadFinished() && game.getOverlay() == null &&
-                (game.screen instanceof TitleScreen || game.screen instanceof AccessibilityOnboardingScreen)) {
+        if (!started && game.isGameLoadFinished() && game.gui.overlay() == null &&
+                (game.gui.screen() instanceof TitleScreen || game.gui.screen() instanceof AccessibilityOnboardingScreen)) {
             started = true;
             open(game);
             return;
@@ -71,25 +71,25 @@ public final class ManualTests {
             return;
         }
         if (!started || server == null || game.player == null || game.level == null || server.isPublished()) return;
-        if (active == null && game.screen == null && TestWorld.NAME.equals(server.getWorldData().getLevelName())) {
+        if (active == null && game.gui.screen() == null && TestWorld.NAME.equals(server.getWorldData().getLevelName())) {
             if (!PLAYER.equals(game.player.getUUID())) throw new IllegalStateException("Unexpected test UUID " + game.player.getUUID());
             active = server;
             manager = new ScenarioManager();
             running = true;
-            if (CHECK) game.setScreen(new ScenarioScreen(index, auto));
+            if (CHECK) game.gui.setScreen(new ScenarioScreen(index, auto));
         }
         if (active != server || !running) return;
-        if (CHECK && game.screen instanceof ScenarioScreen) {
+        if (CHECK && game.gui.screen() instanceof ScenarioScreen) {
             if (++menuTicks < 12) return;
-            game.setScreen(null);
+            game.gui.setScreen(null);
         }
         int key = 0;
         for (int k = GLFW.GLFW_KEY_F6; k <= GLFW.GLFW_KEY_F10; k++) {
             if (InputConstants.isKeyDown(game.getWindow(), k)) key = k;
         }
-        if (!CHECK && game.screen == null && key != previousKey) {
+        if (!CHECK && game.gui.screen() == null && key != previousKey) {
             switch (key) {
-                case GLFW.GLFW_KEY_F6 -> game.setScreen(new ScenarioScreen(index, auto));
+                case GLFW.GLFW_KEY_F6 -> game.gui.setScreen(new ScenarioScreen(index, auto));
                 case GLFW.GLFW_KEY_F7 -> select(index, auto);
                 case GLFW.GLFW_KEY_F8 -> select(index + 1, auto);
                 case GLFW.GLFW_KEY_F9 -> select(index, !auto);
@@ -103,8 +103,8 @@ public final class ManualTests {
         if (busy || game.isPaused()) return;
         busy = true;
         var entry = Entry.values()[index];
-        if (auto && entry == Entry.Tooltip && ++preview == 14 && game.screen == null) {
-            game.setScreen(new InventoryScreen(game.player));
+        if (auto && entry == Entry.Tooltip && ++preview == 14 && game.gui.screen() == null) {
+            game.gui.setScreen(new InventoryScreen(game.player));
         }
         int request = revision;
         boolean play = auto;
@@ -120,7 +120,7 @@ public final class ManualTests {
                 game.execute(() -> {
                     busy = false;
                     if (CHECK) game.stop();
-                    else game.setScreen(new ScenarioScreen(index, auto));
+                    else game.gui.setScreen(new ScenarioScreen(index, auto));
                 });
                 return;
             }
@@ -128,7 +128,7 @@ public final class ManualTests {
                 busy = false;
                 if (!done || request != revision) return;
                 if (!CHECK) {
-                    if (game.screen == null) select(index, true);
+                    if (game.gui.screen() == null) select(index, true);
                     return;
                 }
                 if (index + 1 < Entry.values().length) select(index + 1, true);

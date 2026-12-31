@@ -65,7 +65,7 @@ public final class MigrationTest {
     }
 
     private static InteractionResult use(ServerPlayer player, BlockPos floor) {
-        var hit = new BlockHitResult(floor.getCenter().add(0, 0.5, 0), Direction.UP, floor, false);
+        var hit = new BlockHitResult(Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false);
         return player.getMainHandItem().useOn(new UseOnContext(player, HAND, hit));
     }
 
@@ -162,7 +162,7 @@ public final class MigrationTest {
         level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
         var owner = helper.makeMockServerPlayerInLevel();
         owner.getAbilities().instabuild = false;
-        owner.snapTo(floor.above().east().getBottomCenter());
+        owner.snapTo(Vec3.atBottomCenterOf(floor.above().east()));
         var sword = blade();
         sword.setDamageValue(max - 1);
         pack(sword);
@@ -215,7 +215,7 @@ public final class MigrationTest {
             var offhand = blade();
             pack(offhand);
             owner.setItemInHand(InteractionHand.OFF_HAND, offhand);
-            var hit = new BlockHitResult(floor.getCenter().add(0, 0.5, 0), Direction.UP, floor, false);
+            var hit = new BlockHitResult(Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false);
             check(offhand.useOn(new UseOnContext(owner, InteractionHand.OFF_HAND, hit)).consumesAction()
                     && owner.getOffhandItem().isEmpty(), "offhand summon");
             var last = level.getEntitiesOfClass(ToukenEntity.class, new AABB(floor).inflate(4)).stream()
