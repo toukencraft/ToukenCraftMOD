@@ -5,7 +5,10 @@ import com.github.toukencraft.toukencraft.test.manual.ScenarioManager.Entry;
 import com.github.toukencraft.toukencraft.test.manual.client.ScenarioScreen;
 import com.github.toukencraft.toukencraft.test.manual.environment.TestWorld;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.github.toukencraft.toukencraft.client.gui.ToukenGuiScreen;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.render.state.GuiRenderState;
 import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -14,6 +17,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import org.lwjgl.glfw.GLFW;
@@ -50,10 +54,31 @@ public final class ManualTests {
             flows.openWorld(TestWorld.NAME, () -> game.setScreen(new TitleScreen()));
         } else {
             var settings = new LevelSettings(TestWorld.NAME, GameType.CREATIVE,
-                    new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true, WorldDataConfiguration.DEFAULT);
+                    false, Difficulty.NORMAL, true,
+                    new GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures()),
+                    WorldDataConfiguration.DEFAULT);
             flows.createFreshLevel(TestWorld.NAME, settings, new WorldOptions(42L, false, false),
                     WorldPresets::createFlatWorldDimensions, new TitleScreen());
         }
+    }
+
+    private static void verifyTooltip(Minecraft game) {
+        if (!(game.screen instanceof ToukenGuiScreen screen)) {
+            throw new IllegalStateException("Missing inventory screen");
+        }
+        // Render the first cargo slot into a separate frame without moving the user's cursor.
+        var slot = screen.getMenu().getSlot(0);
+        int x = (screen.width - 176) / 2 + slot.x + 8;
+        int y = (screen.height - 166) / 2 + slot.y + 8;
+        var state = new GuiRenderState();
+        var graphics = new GuiGraphics(game, state, x, y);
+        screen.render(graphics, x, y, 0);
+        int[] lines = {0};
+        state.forEachText(text -> lines[0]--);
+        graphics.renderDeferredElements();
+        state.forEachText(text -> lines[0]++);
+        if (lines[0] <= 0) throw new IllegalStateException("Missing inventory tooltip");
+        ToukenCraft.LOGGER.info("Inventory tooltip rendered: {} lines", lines[0]);
     }
 
     public static void tick(Minecraft game) {
@@ -130,6 +155,16 @@ public final class ManualTests {
                 if (!CHECK) {
                     if (game.screen == null) select(index, true);
                     return;
+                }
+                if (entry == Entry.Inventory) {
+                    try {
+                        verifyTooltip(game);
+                    } catch (RuntimeException ex) {
+                        running = false;
+                        ToukenCraft.LOGGER.error("Inventory tooltip check failed", ex);
+                        game.stop();
+                        return;
+                    }
                 }
                 if (index + 1 < Entry.values().length) select(index + 1, true);
                 else {

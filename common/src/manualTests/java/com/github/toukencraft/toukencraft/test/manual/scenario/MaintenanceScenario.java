@@ -7,7 +7,6 @@ import com.github.toukencraft.toukencraft.test.manual.environment.TestEntities;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
 
 public final class MaintenanceScenario implements Scenario {
     private ToukenEntity mob;
@@ -22,7 +21,7 @@ public final class MaintenanceScenario implements Scenario {
     @Override
     public void tick(ServerPlayer p, int t) {
         if (t >= 20 && t <= 48 && t % 4 == 0 && mob.isAlive()) {
-            p.interactOn(mob, InteractionHand.MAIN_HAND, Vec3.ZERO);
+            p.interactOn(mob, InteractionHand.MAIN_HAND);
         }
     }
 

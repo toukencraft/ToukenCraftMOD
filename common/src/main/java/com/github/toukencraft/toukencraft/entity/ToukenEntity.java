@@ -33,7 +33,6 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -78,7 +77,7 @@ public final class ToukenEntity extends TamableAnimal implements InventoryCarrie
         if (!(blade.getItem() instanceof ToukenItem) || !owner.getItemInHand(hand).isEmpty()) return;
         syncDamage();
         BladeContents.store(blade, cargo, getItemBySlot(EquipmentSlot.CHEST));
-        blade.set(ToukenCraftDataComponents.TOUKEN_TAG.get(), List.copyOf(entityTags()));
+        blade.set(ToukenCraftDataComponents.TOUKEN_TAG.get(), List.copyOf(getTags()));
         setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
         cargo.clearContent();
@@ -118,13 +117,13 @@ public final class ToukenEntity extends TamableAnimal implements InventoryCarrie
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+    public InteractionResult interact(Player player, InteractionHand hand) {
         if (!isAlive() || !player.isAlive() || isRemoved()) return InteractionResult.FAIL;
         var held = player.getItemInHand(hand);
         // Name tags are handled by Mob before mobInteract, and also by Player on PASS.
         if (held.is(Items.NAME_TAG)) {
             if (!isOwnedBy(player)) return InteractionResult.SUCCESS;
-            if (held.has(DataComponents.CUSTOM_NAME)) return super.interact(player, hand, location);
+            if (held.has(DataComponents.CUSTOM_NAME)) return super.interact(player, hand);
             if (!level().isClientSide()) setCustomName(null);
             return InteractionResult.SUCCESS;
         }
@@ -138,7 +137,7 @@ public final class ToukenEntity extends TamableAnimal implements InventoryCarrie
         } else if (held.isEmpty()) {
             if (player instanceof ServerPlayer owner) dismiss(owner, hand);
         } else {
-            return super.interact(player, hand, location);
+            return super.interact(player, hand);
         }
         return InteractionResult.SUCCESS;
     }

@@ -3,7 +3,7 @@ package com.github.toukencraft.toukencraft.client.gui;
 import com.github.toukencraft.toukencraft.ToukenCraft;
 import com.github.toukencraft.toukencraft.entity.ToukenEntity;
 import com.github.toukencraft.toukencraft.menu.ToukenGuiMenu;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -30,9 +30,13 @@ public class ToukenGuiScreen extends AbstractContainerScreen<ToukenGuiMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, a);
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        renderTooltip(graphics, mouseX, mouseY);
+    }
 
+    @Override
+    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
         var offsetX = (this.width - this.imageWidth) / 2;
         var offsetY = (this.height - this.imageHeight) / 2;
         guiGraphics.blit(
@@ -52,7 +56,7 @@ public class ToukenGuiScreen extends AbstractContainerScreen<ToukenGuiMenu> {
             /* 刀剣のスロット類を開始するy座標 */
             final int yOffset1 = 18;
 
-            InventoryScreen.extractEntityInInventoryFollowsMouse(
+            InventoryScreen.renderEntityInInventoryFollowsMouse(
                     guiGraphics,
                     offsetX + xOffset1 + slotSize,
                     offsetY + yOffset1,

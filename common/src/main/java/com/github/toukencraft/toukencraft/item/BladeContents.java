@@ -26,7 +26,7 @@ public final class BladeContents {
     }
 
     public static ItemStack restore(ItemContainerContents contents, SimpleContainer cargo) {
-        var items = contents.allItemsCopyStream().toList();
+        var items = contents.stream().toList();
         cargo.clearContent();
         for (int i = 0; i < Math.min(SIZE, items.size()); i++) cargo.setItem(i, items.get(i));
         return items.size() > SIZE ? items.get(SIZE) : ItemStack.EMPTY;
@@ -40,7 +40,7 @@ public final class BladeContents {
     public static void onBreak(ItemStack blade, Entity user) {
         if (!(blade.getItem() instanceof ToukenItem) || user == null || !(user.level() instanceof ServerLevel level)) return;
         var contents = blade.remove(DataComponents.CONTAINER);
-        if (contents != null) contents.nonEmptyItemCopyStream().forEach(stack -> drop(level, user, stack));
+        if (contents != null) contents.nonEmptyStream().forEach(stack -> drop(level, user, stack));
     }
 
     public static void drop(ServerLevel level, Entity carrier, ItemStack stack) {

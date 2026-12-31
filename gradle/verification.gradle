@@ -83,11 +83,11 @@ configure(subprojects.findAll { it.name != 'common' }) {
 
 // A development server can start with resources that did not actually make it into its jar.
 configure(subprojects.findAll { it.name != 'common' }) {
-    def modJar = tasks.named('jar', Jar)
     def isFabric = name == 'fabric'
     def expectedVersion = project.version.toString()
     def verifyJar = tasks.register('verifyModJar') {
         group = 'verification'
+        def modJar = project.tasks.named(isFabric ? 'remapJar' : 'jar')
         inputs.file(modJar.flatMap { it.archiveFile })
         doLast {
             def loaderFile = 'fabric.mod.json'
@@ -113,6 +113,10 @@ configure(subprojects.findAll { it.name != 'common' }) {
                 assert !read('toukencraft.mixins.json').contains('ClientSmokeMixin')
                 assert !read('toukencraft.mixins.json').contains('ManualTestMixin')
                 def json = new groovy.json.JsonSlurper()
+                if (isFabric) {
+                    def widener = json.parseText(read(metadata)).accessWidener
+                    assert read(widener).readLines().first().tokenize().last() == 'intermediary'
+                }
                 def tags = ['item/touken': 5, 'item/uchiko': 1, 'item/tousou': 3, 'entity_type/danshi': 5]
                 tags.each { key, size ->
                     def entries = json.parseText(read("data/toukencraft/tags/${key}.json")).values

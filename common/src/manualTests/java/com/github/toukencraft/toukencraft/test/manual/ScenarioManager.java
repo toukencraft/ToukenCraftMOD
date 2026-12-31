@@ -51,7 +51,7 @@ public final class ScenarioManager {
             p.connection.send(new ClientboundSetHeldSlotPacket(0));
             p.inventoryMenu.broadcastChanges();
             p.sendSystemMessage(entry.title().copy().append(repeat ? " [↻] " : auto ? "  /  " : " [OFF] ").append(Component.translatable("toukencraft_test." + entry.name() + ".hint")));
-            p.sendOverlayMessage(Component.translatable("toukencraft_test.keys"));
+            p.displayClientMessage(Component.translatable("toukencraft_test.keys"), true);
             start = p.level().getGameTime();
             elapsed = 0;
             ToukenCraft.LOGGER.info("Manual scenario ready: {} ({})", entry, p.getUUID());

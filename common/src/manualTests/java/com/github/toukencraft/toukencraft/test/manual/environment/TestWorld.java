@@ -17,11 +17,11 @@ public final class TestWorld {
     public static void reset(ServerLevel level) {
         var server = level.getServer();
         server.setDifficulty(Difficulty.NORMAL, true);
-        server.getGameRules().set(GameRules.SPAWN_MOBS, false, server);
-        server.getGameRules().set(GameRules.ADVANCE_TIME, false, server);
-        server.getGameRules().set(GameRules.ADVANCE_WEATHER, false, server);
-        server.getGameRules().set(GameRules.SHOW_ADVANCEMENT_MESSAGES, false, server);
-        server.setWeatherParameters(6000, 0, false, false);
+        level.getGameRules().set(GameRules.SPAWN_MOBS, false, server);
+        level.getGameRules().set(GameRules.ADVANCE_TIME, false, server);
+        level.getGameRules().set(GameRules.ADVANCE_WEATHER, false, server);
+        level.getGameRules().set(GameRules.SHOW_ADVANCEMENT_MESSAGES, false, server);
+        level.setWeatherParameters(6000, 0, false, false);
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set noon");
         var area = new AABB(-40, Y - 6, -40, 41, Y + 30, 41);
         level.getEntities((Entity) null, area, e -> !(e instanceof Player)).forEach(Entity::discard);

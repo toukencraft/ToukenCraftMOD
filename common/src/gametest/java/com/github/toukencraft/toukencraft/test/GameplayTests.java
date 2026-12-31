@@ -85,7 +85,7 @@ public final class GameplayTests {
                         var input = CraftingInput.of(size, size, grid);
                         var recipe = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level)
                                 .orElseThrow(() -> new IllegalStateException(label)).value();
-                        var result = recipe.assemble(input);
+                        var result = recipe.assemble(input, level.registryAccess());
                         check(result.is(expected) && result.getCount() == 1, label + " result " + result);
                         var rest = recipe.getRemainingItems(input);
                         for (int i = 0; i < input.size(); i++) {

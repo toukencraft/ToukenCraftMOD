@@ -2,7 +2,7 @@ package com.github.toukencraft.toukencraft.test.manual.client;
 
 import com.github.toukencraft.toukencraft.test.manual.ManualTests;
 import com.github.toukencraft.toukencraft.test.manual.ScenarioManager.Entry;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -38,8 +38,8 @@ public final class ScenarioScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, float partial) {
-        super.extractRenderState(graphics, x, y, partial);
-        graphics.centeredText(font, title, width / 2, height / 2 - 94, 0xffffffff);
+    public void render(GuiGraphics graphics, int x, int y, float partial) {
+        super.render(graphics, x, y, partial);
+        graphics.drawCenteredString(font, title, width / 2, height / 2 - 94, 0xffffffff);
     }
 }

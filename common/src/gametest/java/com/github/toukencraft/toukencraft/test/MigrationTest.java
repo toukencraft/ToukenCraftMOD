@@ -19,7 +19,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
@@ -35,7 +35,6 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 
 public final class MigrationTest {
     private static final InteractionHand HAND = InteractionHand.MAIN_HAND;
@@ -92,34 +91,34 @@ public final class MigrationTest {
         var tag = new ItemStack(Items.NAME_TAG);
         tag.set(DataComponents.CUSTOM_NAME, name);
         other.setItemInHand(HAND, tag);
-        other.interactOn(mob, HAND, Vec3.ZERO);
+        other.interactOn(mob, HAND);
         check(!mob.hasCustomName() && tag.getCount() == 1, "denied rename");
         owner.setItemInHand(HAND, tag.copy());
-        owner.interactOn(mob, HAND, Vec3.ZERO);
+        owner.interactOn(mob, HAND);
         check(owner.getMainHandItem().isEmpty() && name.equals(mob.getCustomName())
                 && name.equals(mob.getMainHandItem().getCustomName()), "name tag");
         other.setItemInHand(HAND, new ItemStack(Items.NAME_TAG));
-        other.interactOn(mob, HAND, Vec3.ZERO);
+        other.interactOn(mob, HAND);
         check(name.equals(mob.getCustomName()) && !mob.mayOpen(other), "denied clear / inventory access");
         owner.setItemInHand(HAND, new ItemStack(Items.NAME_TAG));
-        owner.interactOn(mob, HAND, Vec3.ZERO);
+        owner.interactOn(mob, HAND);
         check(!mob.hasCustomName() && !mob.getMainHandItem().has(DataComponents.CUSTOM_NAME)
                 && owner.getMainHandItem().getCount() == 1, "name clear");
         var powder = new ItemStack(ToukenCraftItems.UCHIKO.get());
         other.setItemInHand(HAND, powder.copy());
-        other.interactOn(mob, HAND, Vec3.ZERO);
+        other.interactOn(mob, HAND);
         check(mob.getHealth() == 20 && other.getMainHandItem().getDamageValue() == 0, "denied treatment");
         owner.setItemInHand(HAND, powder);
         owner.setShiftKeyDown(true);
-        owner.interactOn(mob, HAND, Vec3.ZERO);
+        owner.interactOn(mob, HAND);
         check(mob.getHealth() == 21 && powder.getDamageValue() == 1, "treatment while sneaking");
         mob.setHealth(40);
-        owner.interactOn(mob, HAND, Vec3.ZERO);
+        owner.interactOn(mob, HAND);
         check(powder.getDamageValue() == 1, "full health treatment");
         owner.setShiftKeyDown(false);
         owner.setItemInHand(HAND, ItemStack.EMPTY);
         other.setItemInHand(HAND, ItemStack.EMPTY);
-        other.interactOn(mob, HAND, Vec3.ZERO);
+        other.interactOn(mob, HAND);
         check(mob.isAlive() && other.getMainHandItem().isEmpty(), "denied dismissal");
         mob.setHealth(20);
     }
@@ -144,7 +143,7 @@ public final class MigrationTest {
         owner.getInventory().setItem(8, ItemStack.EMPTY);
     }
 
-    // 26.1.2's plain makeMockPlayer does not provide the server connection needed for menu packets.
+    // The plain makeMockPlayer does not provide the server connection needed for menu packets.
     @SuppressWarnings("removal")
     public static void run(GameTestHelper helper) {
         int max = blade().getMaxDamage();
@@ -157,7 +156,7 @@ public final class MigrationTest {
         // GameTest waits for the structure chunk only. Both death and blade-break
         // drops must be visible to entity queries in the same tick.
         BlockPos floor = helper.absolutePos(new BlockPos(0, 2, 0));
-        BlockPos beside = ChunkPos.containing(floor).contains(floor.east()) ? floor.east() : floor.west();
+        BlockPos beside = new ChunkPos(floor).contains(floor.east()) ? floor.east() : floor.west();
         for (int i = 1; i <= 4; i++) level.setBlockAndUpdate(floor.above(i), Blocks.AIR.defaultBlockState());
         level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
         var owner = helper.makeMockServerPlayerInLevel();
@@ -190,18 +189,18 @@ public final class MigrationTest {
         check(mob.isOwnedBy(owner) && mob.getHealth() == 20, "reload");
         var menu = new ToukenGuiMenu(7, owner.getInventory(), mob);
         check(menu.stillValid(owner) && menu.slots.size() == 53, "menu validity");
-        menu.clicked(51, 0, ContainerInput.PICKUP, owner);
+        menu.clicked(51, 0, ClickType.PICKUP, owner);
         check(menu.quickMoveStack(owner, 51).isEmpty() && !mob.getMainHandItem().isEmpty(), "fixed blade slot");
         equipment(owner, mob, menu);
         owner.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ToukenCraftItems.UCHIKO.get()));
-        mob.interact(owner, HAND, Vec3.ZERO);
+        mob.interact(owner, HAND);
         check(owner.getOffhandItem().getDamageValue() == 0, "other hand unchanged");
         check(!menu.stillValid(owner), "stale menu");
         check(owner.getMainHandItem().getDamageValue() == max - 781, "dismiss rounding");
         check(use(owner, floor).consumesAction(), "resummon");
         var next = level.getEntitiesOfClass(ToukenEntity.class, new AABB(floor).inflate(4)).getFirst();
         checkSlots(next);
-        check(next.entityTags().contains("tc_check") && !next.getUUID().equals(mob.getUUID()), "identity");
+        check(next.getTags().contains("tc_check") && !next.getUUID().equals(mob.getUUID()), "identity");
         boolean drops = level.getGameRules().get(GameRules.MOB_DROPS);
         try {
             level.getGameRules().set(GameRules.MOB_DROPS, false, level.getServer());

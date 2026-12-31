@@ -19,14 +19,13 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.phys.Vec3;
 
 public final class ReconnectTest {
     private static void check(boolean ok, String message) {
         if (!ok) throw new IllegalStateException("reconnect: " + message);
     }
 
-    // The 26.1.2 mock server player has the connection required by PlayerList.remove.
+    // The mock server player has the connection required by PlayerList.remove.
     @SuppressWarnings("removal")
     public static void run(GameTestHelper helper) {
         var level = helper.getLevel();
@@ -73,7 +72,7 @@ public final class ReconnectTest {
                         check(ItemStack.matches(stored, second.getInventory().getItem(9)), "stored blade and cargo");
                         check(level.getEntity(mob.getUUID()) == mob && mob.mayOpen(second), "owner access");
                         MigrationTest.checkSlots(mob);
-                        mob.interact(second, InteractionHand.MAIN_HAND, Vec3.ZERO);
+                        mob.interact(second, InteractionHand.MAIN_HAND);
                         check(mob.isRemoved() && expectedContents.equals(second.getMainHandItem().get(DataComponents.CONTAINER)),
                                 "returned cargo and armor");
                     } finally {

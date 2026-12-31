@@ -55,7 +55,7 @@ public final class ToukenItem extends Item {
     }
 
     private static InteractionResult failure(ServerPlayer player, String reason) {
-        player.sendOverlayMessage(Component.translatable("message.toukencraft.summon." + reason));
+        player.displayClientMessage(Component.translatable("message.toukencraft.summon." + reason), true);
         player.connection.send(new ClientboundSoundPacket(SoundEvents.NOTE_BLOCK_BASEDRUM, SoundSource.PLAYERS,
                 player.getX(), player.getY(), player.getZ(), 0.6f, 1.0f, player.getRandom().nextLong()));
         return InteractionResult.FAIL;

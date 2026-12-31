@@ -3,11 +3,9 @@ package com.github.toukencraft.toukencraft.datagen;
 import com.github.toukencraft.toukencraft.data.ToukenEnum;
 import com.github.toukencraft.toukencraft.init.ToukenCraftTags;
 import com.github.toukencraft.toukencraft.init.ToukenCraftItems;
-import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
@@ -15,7 +13,7 @@ import java.util.concurrent.CompletableFuture;
 
 
 /** Itemにタグを追加するクラス */
-public class ToukenCraftItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
+public class ToukenCraftItemTagProvider extends FabricTagProvider.ItemTagProvider {
     /** 刀剣のタグ */
     public static final TagKey<Item> TOUKEN_ITEMS = ToukenCraftTags.TOUKEN_ITEMS;
 
@@ -25,7 +23,7 @@ public class ToukenCraftItemTagProvider extends FabricTagsProvider.ItemTagsProvi
     /** 刀装のタグ */
     public static final TagKey<Item> TOUSOU_ITEMS = ToukenCraftTags.TOUSOU_ITEMS;
 
-    public ToukenCraftItemTagProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
+    public ToukenCraftItemTagProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
         super(output, registriesFuture);
     }
 

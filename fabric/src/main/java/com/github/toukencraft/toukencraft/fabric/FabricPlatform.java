@@ -8,9 +8,9 @@ import com.github.toukencraft.toukencraft.menu.ToukenGuiData;
 import com.github.toukencraft.toukencraft.menu.ToukenGuiMenu;
 import com.github.toukencraft.toukencraft.platform.RegistryHandle;
 import com.github.toukencraft.toukencraft.platform.ToukenCraftPlatform;
-import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -42,14 +42,14 @@ public final class FabricPlatform implements ToukenCraftPlatform {
 
     @Override
     public RegistryHandle<MenuType<ToukenGuiMenu>> registerMenu(ResourceKey<MenuType<?>> key) {
-        var type = new ExtendedMenuType<>(ToukenGuiMenu::new, ToukenGuiData.CODEC);
+        var type = new ExtendedScreenHandlerType<>(ToukenGuiMenu::new, ToukenGuiData.CODEC);
         MenuType<ToukenGuiMenu> registered = Registry.register(BuiltInRegistries.MENU, key.identifier(), type);
         return () -> registered;
     }
 
     @Override
     public RegistryHandle<CreativeModeTab> registerCreativeTab(ResourceKey<CreativeModeTab> key) {
-        var tab = ToukenCraftCreativeModeTabs.configure(FabricCreativeModeTab.builder())
+        var tab = ToukenCraftCreativeModeTabs.configure(FabricItemGroup.builder())
                         .displayItems((parameters, output) -> ToukenCraftCreativeModeTabs.display(output::accept))
                         .build();
         CreativeModeTab registered = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, key, tab);
@@ -58,7 +58,7 @@ public final class FabricPlatform implements ToukenCraftPlatform {
 
     @Override
     public void openMenu(ServerPlayer player, ToukenEntity entity, ToukenGuiData data) {
-        player.openMenu(new ExtendedMenuProvider<ToukenGuiData>() {
+        player.openMenu(new ExtendedScreenHandlerFactory<ToukenGuiData>() {
             @Override
             public ToukenGuiData getScreenOpeningData(ServerPlayer serverPlayer) {
                 return data;

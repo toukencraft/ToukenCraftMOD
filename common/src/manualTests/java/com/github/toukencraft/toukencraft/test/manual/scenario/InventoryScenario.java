@@ -9,7 +9,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.phys.Vec3;
 
 public final class InventoryScenario implements Scenario {
     private ToukenEntity mob;
@@ -28,7 +27,7 @@ public final class InventoryScenario implements Scenario {
         boolean shift = p.isShiftKeyDown();
         p.setShiftKeyDown(true);
         try {
-            p.interactOn(mob, InteractionHand.MAIN_HAND, Vec3.ZERO);
+            p.interactOn(mob, InteractionHand.MAIN_HAND);
         } finally {
             p.setShiftKeyDown(shift);
         }

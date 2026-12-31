@@ -44,7 +44,7 @@ public final class ManifestScenario implements Scenario {
                 actor.setNoAi(true);
             }
         }
-        if (t == 56 && actor != null && actor.isAlive()) p.interactOn(actor, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        if (t == 56 && actor != null && actor.isAlive()) p.interactOn(actor, InteractionHand.MAIN_HAND);
     }
 
     @Override
