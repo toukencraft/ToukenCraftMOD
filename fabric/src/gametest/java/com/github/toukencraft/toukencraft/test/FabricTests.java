@@ -1,19 +1,28 @@
 package com.github.toukencraft.toukencraft.test;
 
-import com.github.toukencraft.toukencraft.ToukenCraft;
-import net.fabricmc.api.ModInitializer;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 
-public final class FabricTests implements ModInitializer {
-    @Override
-    public void onInitialize() {
-        Registry.register(BuiltInRegistries.TEST_FUNCTION, ToukenCraft.id("migration"), MigrationTest::run);
-        Registry.register(BuiltInRegistries.TEST_FUNCTION, ToukenCraft.id("reconnect"), ReconnectTest::run);
-        Registry.register(BuiltInRegistries.TEST_FUNCTION, ToukenCraft.id("recipes"), GameplayTests::recipes);
-        Registry.register(BuiltInRegistries.TEST_FUNCTION, ToukenCraft.id("anvil"), GameplayTests::anvil);
-        Registry.register(BuiltInRegistries.TEST_FUNCTION, ToukenCraft.id("armor"), GameplayTests::armor);
-        Registry.register(BuiltInRegistries.TEST_FUNCTION, ToukenCraft.id("follow"), GameplayTests::follow);
-        Registry.register(BuiltInRegistries.TEST_FUNCTION, ToukenCraft.id("targets"), GameplayTests::targets);
-    }
+public final class FabricTests implements FabricGameTest {
+    @GameTest(template = "toukencraft:empty", timeoutTicks = 80)
+    public void migration(GameTestHelper helper) { MigrationTest.run(helper); }
+
+    @GameTest(template = "toukencraft:empty", timeoutTicks = 80)
+    public void reconnect(GameTestHelper helper) { ReconnectTest.run(helper); }
+
+    @GameTest(template = "toukencraft:empty", timeoutTicks = 80)
+    public void recipes(GameTestHelper helper) { GameplayTests.recipes(helper); }
+
+    @GameTest(template = "toukencraft:empty", timeoutTicks = 80)
+    public void anvil(GameTestHelper helper) { GameplayTests.anvil(helper); }
+
+    @GameTest(template = "toukencraft:empty", timeoutTicks = 80)
+    public void armor(GameTestHelper helper) { GameplayTests.armor(helper); }
+
+    @GameTest(template = "toukencraft:empty", timeoutTicks = 80)
+    public void follow(GameTestHelper helper) { GameplayTests.follow(helper); }
+
+    @GameTest(template = "toukencraft:empty", timeoutTicks = 80)
+    public void targets(GameTestHelper helper) { GameplayTests.targets(helper); }
 }

@@ -29,11 +29,11 @@ public class ToukenCraftItemTagProvider extends FabricTagProvider.ItemTagProvide
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
-        valueLookupBuilder(TOUKEN_ITEMS).add(ToukenCraftItems.TOUKEN.entrySet().stream()
+        getOrCreateTagBuilder(TOUKEN_ITEMS).add(ToukenCraftItems.TOUKEN.entrySet().stream()
                 .filter(entry -> entry.getKey() != ToukenEnum.TEST)
                 .map(entry -> entry.getValue().get())
                 .toArray(Item[]::new));
-        valueLookupBuilder(UCHIKO_ITEMS).add(ToukenCraftItems.UCHIKO.get());
-        valueLookupBuilder(TOUSOU_ITEMS).add(ToukenCraftItems.TOUSOU.values().stream().map(handle -> handle.get()).toArray(Item[]::new));
+        getOrCreateTagBuilder(UCHIKO_ITEMS).add(ToukenCraftItems.UCHIKO.get());
+        getOrCreateTagBuilder(TOUSOU_ITEMS).add(ToukenCraftItems.TOUSOU.values().stream().map(handle -> handle.get()).toArray(Item[]::new));
     }
 }

@@ -1,21 +1,31 @@
 package com.github.toukencraft.toukencraft.test;
 
-import com.github.toukencraft.toukencraft.ToukenCraft;
-import net.minecraft.core.registries.Registries;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.registries.RegisterEvent;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-@EventBusSubscriber(modid = ToukenCraft.MOD_ID)
+@GameTestHolder("toukencraft")
+@PrefixGameTestTemplate(false)
 public final class NeoForgeTests {
-    @SubscribeEvent
-    public static void register(RegisterEvent event) {
-        event.register(Registries.TEST_FUNCTION, ToukenCraft.id("migration"), () -> MigrationTest::run);
-        event.register(Registries.TEST_FUNCTION, ToukenCraft.id("reconnect"), () -> ReconnectTest::run);
-        event.register(Registries.TEST_FUNCTION, ToukenCraft.id("recipes"), () -> GameplayTests::recipes);
-        event.register(Registries.TEST_FUNCTION, ToukenCraft.id("anvil"), () -> GameplayTests::anvil);
-        event.register(Registries.TEST_FUNCTION, ToukenCraft.id("armor"), () -> GameplayTests::armor);
-        event.register(Registries.TEST_FUNCTION, ToukenCraft.id("follow"), () -> GameplayTests::follow);
-        event.register(Registries.TEST_FUNCTION, ToukenCraft.id("targets"), () -> GameplayTests::targets);
-    }
+    @GameTest(template = "empty", templateNamespace = "toukencraft", timeoutTicks = 80)
+    public static void migration(GameTestHelper helper) { MigrationTest.run(helper); }
+
+    @GameTest(template = "empty", templateNamespace = "toukencraft", timeoutTicks = 80)
+    public static void reconnect(GameTestHelper helper) { ReconnectTest.run(helper); }
+
+    @GameTest(template = "empty", templateNamespace = "toukencraft", timeoutTicks = 80)
+    public static void recipes(GameTestHelper helper) { GameplayTests.recipes(helper); }
+
+    @GameTest(template = "empty", templateNamespace = "toukencraft", timeoutTicks = 80)
+    public static void anvil(GameTestHelper helper) { GameplayTests.anvil(helper); }
+
+    @GameTest(template = "empty", templateNamespace = "toukencraft", timeoutTicks = 80)
+    public static void armor(GameTestHelper helper) { GameplayTests.armor(helper); }
+
+    @GameTest(template = "empty", templateNamespace = "toukencraft", timeoutTicks = 80)
+    public static void follow(GameTestHelper helper) { GameplayTests.follow(helper); }
+
+    @GameTest(template = "empty", templateNamespace = "toukencraft", timeoutTicks = 80)
+    public static void targets(GameTestHelper helper) { GameplayTests.targets(helper); }
 }

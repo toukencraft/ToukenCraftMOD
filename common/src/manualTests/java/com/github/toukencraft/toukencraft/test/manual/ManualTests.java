@@ -8,7 +8,12 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.github.toukencraft.toukencraft.client.gui.ToukenGuiScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.render.state.GuiRenderState;
+import net.minecraft.client.gui.Font;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import java.util.List;
+import java.util.Optional;
 import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -55,10 +60,10 @@ public final class ManualTests {
         } else {
             var settings = new LevelSettings(TestWorld.NAME, GameType.CREATIVE,
                     false, Difficulty.NORMAL, true,
-                    new GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures()),
+                    new GameRules(),
                     WorldDataConfiguration.DEFAULT);
             flows.createFreshLevel(TestWorld.NAME, settings, new WorldOptions(42L, false, false),
-                    WorldPresets::createFlatWorldDimensions, new TitleScreen());
+                    access -> access.registryOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).createWorldDimensions(), new TitleScreen());
         }
     }
 
@@ -70,13 +75,19 @@ public final class ManualTests {
         var slot = screen.getMenu().getSlot(0);
         int x = (screen.width - 176) / 2 + slot.x + 8;
         int y = (screen.height - 166) / 2 + slot.y + 8;
-        var state = new GuiRenderState();
-        var graphics = new GuiGraphics(game, state);
-        screen.render(graphics, x, y, 0);
         int[] lines = {0};
-        state.forEachText(text -> lines[0]--);
-        graphics.renderDeferredTooltip();
-        state.forEachText(text -> lines[0]++);
+        // 1.21 draws tooltips immediately. NeoForge passes the hovered stack as well.
+        var graphics = new GuiGraphics(game, game.renderBuffers().bufferSource()) {
+            @Override
+            public void renderTooltip(Font font, List<Component> text, Optional<TooltipComponent> image, int x, int y) {
+                lines[0] = text.size();
+            }
+            public void renderTooltip(Font font, List<Component> text, Optional<TooltipComponent> image,
+                                      ItemStack stack, int x, int y) {
+                lines[0] = text.size();
+            }
+        };
+        screen.render(graphics, x, y, 0);
         if (lines[0] <= 0) throw new IllegalStateException("Missing inventory tooltip");
         ToukenCraft.LOGGER.info("Inventory tooltip rendered: {} lines", lines[0]);
     }

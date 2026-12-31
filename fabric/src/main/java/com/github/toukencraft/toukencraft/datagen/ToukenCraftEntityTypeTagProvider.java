@@ -23,7 +23,7 @@ public class ToukenCraftEntityTypeTagProvider extends FabricTagProvider.EntityTy
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
-        valueLookupBuilder(DANSHI_ENTITY_TYPES).add(ToukenCraftEntities.TOUKEN_DANSHI.entrySet().stream()
+        getOrCreateTagBuilder(DANSHI_ENTITY_TYPES).add(ToukenCraftEntities.TOUKEN_DANSHI.entrySet().stream()
                 .filter(entry -> entry.getKey() != ToukenEnum.TEST)
                 .map(entry -> entry.getValue().get())
                 .toArray(EntityType[]::new));

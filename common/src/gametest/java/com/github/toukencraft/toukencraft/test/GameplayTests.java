@@ -56,7 +56,7 @@ public final class GameplayTests {
 
     // Independent patterns from the specification. CraftingInput trims the empty outer rows and columns.
     private static void recipe(ServerLevel level, String name, String... rows) {
-        var expected = BuiltInRegistries.ITEM.getValue(ToukenCraft.id(name));
+        var expected = BuiltInRegistries.ITEM.get(ToukenCraft.id(name));
         for (int size = rows.length; size <= 3; size++) {
             for (int x = 0; x <= size - rows.length; x++) {
                 for (int y = 0; y <= size - rows.length; y++) {
@@ -83,7 +83,7 @@ public final class GameplayTests {
                         }
                         var label = name + " grid=" + size + " offset=" + x + "," + y + " mirror=" + mirror;
                         var input = CraftingInput.of(size, size, grid);
-                        var recipe = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level)
+                        var recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level)
                                 .orElseThrow(() -> new IllegalStateException(label)).value();
                         var result = recipe.assemble(input, level.registryAccess());
                         check(result.is(expected) && result.getCount() == 1, label + " result " + result);
@@ -95,7 +95,7 @@ public final class GameplayTests {
                         }
                         var wrong = new ArrayList<>(grid);
                         wrong.set((y + 1) * size + x + 1, new ItemStack(Items.DIRT));
-                        check(level.recipeAccess().getRecipeFor(RecipeType.CRAFTING,
+                        check(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING,
                                 CraftingInput.of(size, size, wrong), level).isEmpty(), label + " wrong input");
                     }
                 }
@@ -133,8 +133,8 @@ public final class GameplayTests {
 
     private static ToukenEntity danshi(GameTestHelper helper) {
         var mob = ToukenCraftEntities.TOUKEN_DANSHI.get(ToukenEnum.TEST).get()
-                .create(helper.getLevel(), EntitySpawnReason.COMMAND);
-        mob.snapTo(helper.absolutePos(new BlockPos(2, 3, 2)).getBottomCenter());
+                .create(helper.getLevel());
+        mob.moveTo(helper.absolutePos(new BlockPos(2, 3, 2)).getBottomCenter());
         return mob;
     }
 
@@ -155,13 +155,13 @@ public final class GameplayTests {
         mob.tick(); // Apply attributes of the equipped stack.
         check(mob.getArmorValue() == armor && mob.getAttributeValue(Attributes.ARMOR_TOUGHNESS) == toughness,
                 type + " defense " + mob.getArmorValue());
-        var attacker = EntityType.ZOMBIE.create(helper.getLevel(), EntitySpawnReason.COMMAND);
-        attacker.snapTo(mob.position().add(1, 0, 0));
+        var attacker = EntityType.ZOMBIE.create(helper.getLevel());
+        attacker.moveTo(mob.position().add(1, 0, 0));
         var damage = bypass ? mob.damageSources().magic() : mob.damageSources().mobAttack(attacker);
         check(damage.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR) == bypass, "damage type");
         float before = mob.getHealth();
         float expected = bypass ? 10 : CombatRules.getDamageAfterAbsorb(mob, 10, damage, armor, toughness);
-        check(mob.hurtServer(helper.getLevel(), damage, 10), "hit " + type);
+        check(mob.hurt(damage, 10), "hit " + type);
         check(Math.abs(before - mob.getHealth() - expected) < 0.0001, type + " expected damage " + expected
                 + " actual " + (before - mob.getHealth()));
         check(mob.getItemBySlot(EquipmentSlot.CHEST).getDamageValue() == (type == null || bypass ? 0 : 2),
@@ -180,11 +180,13 @@ public final class GameplayTests {
         }
     }
 
-    private static Player bind(GameTestHelper helper, ToukenEntity mob) {
-        var owner = helper.makeMockPlayer(GameType.SURVIVAL);
-        owner.snapTo(mob.position().add(1, 0, 0));
+    // This version resolves the owner by UUID through the level's player list.
+    @SuppressWarnings("removal")
+    private static net.minecraft.server.level.ServerPlayer bind(GameTestHelper helper, ToukenEntity mob) {
+        var owner = helper.makeMockServerPlayerInLevel();
+        owner.moveTo(mob.position().add(1, 0, 0));
         mob.setTame(true, true);
-        mob.setOwner(owner);
+        mob.setOwnerUUID(owner.getUUID());
         owner.tickCount = mob.tickCount = 10; // A combat event at tick zero looks like no event to the goals.
         return owner;
     }
@@ -194,24 +196,25 @@ public final class GameplayTests {
         var owner = bind(helper, mob);
         var goal = selector(mob, "goalSelector").getAvailableGoals().stream().map(WrappedGoal::getGoal)
                 .filter(FollowOwnerGoal.class::isInstance).findFirst().orElseThrow();
-        owner.snapTo(mob.position().add(9.99, 0, 0));
+        owner.moveTo(mob.position().add(9.99, 0, 0));
         check(!goal.canUse(), "started below 10");
-        owner.snapTo(mob.position().add(10, 0, 0));
+        owner.moveTo(mob.position().add(10, 0, 0));
         check(goal.canUse(), "did not start at 10");
         goal.start();
         // A pending path isolates the stop distance from path completion.
         var pos = mob.blockPosition().east(4);
         var path = new Path(List.of(new Node(pos.getX(), pos.getY(), pos.getZ())), pos, true);
         check(mob.getNavigation().moveTo(path, 1), "test path");
-        owner.snapTo(mob.position().add(2.01, 0, 0));
+        owner.moveTo(mob.position().add(2.01, 0, 0));
         check(goal.canContinueToUse(), "stopped above 2");
-        owner.snapTo(mob.position().add(2, 0, 0));
+        owner.moveTo(mob.position().add(2, 0, 0));
         check(!goal.canContinueToUse(), "did not stop at 2");
         goal.stop();
-        owner.snapTo(mob.position().add(11.99, 0, 0));
+        owner.moveTo(mob.position().add(11.99, 0, 0));
         check(!mob.shouldTryTeleportToOwner(), "teleport below 12");
-        owner.snapTo(mob.position().add(12, 0, 0));
+        owner.moveTo(mob.position().add(12, 0, 0));
         check(mob.shouldTryTeleportToOwner(), "teleport at 12");
+        helper.getLevel().getServer().getPlayerList().remove(owner);
         pass(helper, "follow");
     }
 
@@ -219,18 +222,18 @@ public final class GameplayTests {
         var level = helper.getLevel();
         var mob = danshi(helper);
         var owner = bind(helper, mob);
-        var first = EntityType.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
-        var second = EntityType.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
-        first.snapTo(mob.position().add(1, 0, 0));
-        second.snapTo(mob.position().add(0, 0, 1));
+        var first = EntityType.ZOMBIE.create(level);
+        var second = EntityType.ZOMBIE.create(level);
+        first.moveTo(mob.position().add(1, 0, 0));
+        second.moveTo(mob.position().add(0, 0, 1));
         check(!mob.wantsToAttack(owner, owner), "attacking owner");
-        check(!mob.wantsToAttack(EntityType.CREEPER.create(level, EntitySpawnReason.COMMAND), owner), "creeper");
-        check(!mob.wantsToAttack(EntityType.GHAST.create(level, EntitySpawnReason.COMMAND), owner), "ghast");
-        var horse = EntityType.HORSE.create(level, EntitySpawnReason.COMMAND);
+        check(!mob.wantsToAttack(EntityType.CREEPER.create(level), owner), "creeper");
+        check(!mob.wantsToAttack(EntityType.GHAST.create(level), owner), "ghast");
+        var horse = EntityType.HORSE.create(level);
         horse.setTamed(true);
         check(!mob.wantsToAttack(horse, owner), "tamed horse");
         var pet = danshi(helper);
-        bind(helper, pet);
+        pet.setTame(true, true);
         check(!mob.wantsToAttack(pet, owner), "tamed animal");
         owner.setLastHurtMob(first);
         owner.setLastHurtByMob(second);
@@ -245,16 +248,17 @@ public final class GameplayTests {
         check(guard.getTarget() == second, "defense priority");
 
         var defender = danshi(helper);
-        bind(helper, defender);
+        defender.setTame(true, true);
+        defender.tickCount = 10; // A hit at tick zero does not advance the hurt timestamp.
         defender.setLastHurtByMob(first);
         selector(defender, "targetSelector").tick();
         check(defender.getTarget() == first, "retaliation");
 
         var scout = danshi(helper);
-        bind(helper, scout);
+        scout.setTame(true, true);
         var goals = selector(scout, "targetSelector");
-        var skeleton = EntityType.SKELETON.create(level, EntitySpawnReason.COMMAND);
-        skeleton.snapTo(second.position());
+        var skeleton = EntityType.SKELETON.create(level);
+        skeleton.moveTo(second.position());
         try {
             check(level.addFreshEntity(first), "zombie spawn");
             scout.getRandom().setSeed(1234);
@@ -268,6 +272,8 @@ public final class GameplayTests {
             first.discard();
             skeleton.discard();
         }
+        level.getServer().getPlayerList().remove(guarded);
+        level.getServer().getPlayerList().remove(owner);
         pass(helper, "targets");
     }
 }

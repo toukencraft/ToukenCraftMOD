@@ -1,6 +1,5 @@
 package com.github.toukencraft.toukencraft.menu;
 
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,14 +12,12 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 public class ToukenEquipmentSlot extends Slot {
     private final LivingEntity owner;
     private final EquipmentSlot equipmentSlot;
-    private final ResourceLocation emptyIcon;
 
     public ToukenEquipmentSlot(Container container, LivingEntity owner, EquipmentSlot equipmentSlot,
-                               int slot, int x, int y, ResourceLocation emptyIcon) {
+                               int slot, int x, int y) {
         super(container, slot, x, y);
         this.owner = owner;
         this.equipmentSlot = equipmentSlot;
-        this.emptyIcon = emptyIcon;
     }
 
     @Override
@@ -36,7 +33,7 @@ public class ToukenEquipmentSlot extends Slot {
 
     @Override
     public boolean mayPlace(ItemStack stack) {
-        return owner.isEquippableInSlot(stack, equipmentSlot);
+        return owner.getEquipmentSlotForItem(stack) == equipmentSlot;
     }
 
     @Override
@@ -50,10 +47,5 @@ public class ToukenEquipmentSlot extends Slot {
         return (stack.isEmpty() || player.isCreative()
                 || !EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE))
                 && super.mayPickup(player);
-    }
-
-    @Override
-    public ResourceLocation getNoItemIcon() {
-        return emptyIcon;
     }
 }

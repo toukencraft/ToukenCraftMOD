@@ -14,7 +14,6 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -48,8 +47,8 @@ public final class ReconnectTest {
         MigrationTest.pack(active);
         var expectedContents = active.get(DataComponents.CONTAINER);
         var mob = ToukenCraftEntities.TOUKEN_DANSHI.get(ToukenEnum.TEST).get()
-                .create(level, EntitySpawnReason.COMMAND);
-        mob.snapTo(pos);
+                .create(level);
+        mob.moveTo(pos);
         mob.setNoGravity(true);
         mob.setNoAi(true);
         mob.manifest(first, active);

@@ -70,7 +70,7 @@ configure(subprojects.findAll { it.name != 'common' }) {
             if (fabric && gameTests) {
                 def manifest = new File(destinationDir, 'fabric.mod.json')
                 def mod = new groovy.json.JsonSlurper().parse(manifest)
-                mod.entrypoints.main << 'com.github.toukencraft.toukencraft.test.FabricTests'
+                mod.entrypoints['fabric-gametest'] = [ 'com.github.toukencraft.toukencraft.test.FabricTests']
                 manifest.setText(groovy.json.JsonOutput.toJson(mod), 'UTF-8')
             }
             if (clientSmoke || manualTests) {
@@ -111,6 +111,8 @@ configure(subprojects.findAll { it.name != 'common' }) {
                 assert names.contains(prefix + 'mixin/BladeBreakMixin.class')
                 assert names.contains(prefix + (isFabric ? 'fabric/ToukenCraftFabric.class' : 'neoforge/ToukenCraftNeoForge.class'))
                 assert names.contains('assets/toukencraft/textures/gui/container/inventory.png')
+                assert names.contains('assets/toukencraft/models/item/dummy.json')
+                assert !names.contains('data/toukencraft/structure/empty.nbt')
                 assert read(metadata).contains(expectedVersion)
                 assert !read(metadata).contains('FabricTests')
                 assert !read('toukencraft.mixins.json').contains('ClientSmokeMixin')

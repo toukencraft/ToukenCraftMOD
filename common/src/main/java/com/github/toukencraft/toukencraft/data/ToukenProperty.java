@@ -1,12 +1,9 @@
 package com.github.toukencraft.toukencraft.data;
 
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.ToolMaterial;
 
 
 /**
@@ -60,16 +57,5 @@ public record ToukenProperty(
                 .add(Attributes.ARMOR, 4)  //統率
                 .add(Attributes.MOVEMENT_SPEED, 0.25f)  // 機動
                 .add(Attributes.FOLLOW_RANGE, 16);
-    }
-
-    public ToolMaterial toToolMaterial() {
-        return new ToolMaterial(
-                BlockTags.INCORRECT_FOR_IRON_TOOL,  // 採掘不能ブロック
-                ToolMaterial.DIAMOND.durability(),  // 耐久
-                ToolMaterial.IRON.speed(),  // 採掘速度
-                ToolMaterial.IRON.attackDamageBonus(),  // 攻撃倍率
-                ToolMaterial.IRON.enchantmentValue(),  // エンチャント適正
-                ItemTags.IRON_TOOL_MATERIALS  // 修復用アイテム
-        );
     }
 }

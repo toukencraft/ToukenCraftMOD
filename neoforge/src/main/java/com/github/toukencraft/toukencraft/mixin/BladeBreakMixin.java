@@ -14,9 +14,9 @@ import java.util.function.Consumer;
 @Mixin(ItemStack.class)
 abstract class BladeBreakMixin {
     // Vanilla has resolved durability and enchantments. The stack still owns its contents.
-    @Inject(method = "applyDamage(ILnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Consumer;)V",
+    @Inject(method = "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Consumer;)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;shrink(I)V"))
-    private void toukencraft$returnCargo(int damage, LivingEntity user, Consumer<Item> onBreak, CallbackInfo ci) {
+    private void toukencraft$returnCargo(int damage, net.minecraft.server.level.ServerLevel level, LivingEntity user, Consumer<Item> onBreak, CallbackInfo ci) {
         BladeContents.onBreak((ItemStack) (Object) this, user);
     }
 }

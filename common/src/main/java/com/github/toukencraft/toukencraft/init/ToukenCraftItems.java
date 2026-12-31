@@ -26,14 +26,13 @@ public final class ToukenCraftItems {
     public static void load() {
         var uchikoKey = ResourceKey.create(Registries.ITEM, ToukenCraft.id("uchiko"));
         UCHIKO = ToukenCraft.platform().register(BuiltInRegistries.ITEM, uchikoKey,
-                () -> new UchikoItem(new Item.Properties().durability(100).setId(uchikoKey)));
+                () -> new UchikoItem(new Item.Properties().durability(100)));
 
         for (var touken : ToukenEnum.values()) {
             var key = ResourceKey.create(Registries.ITEM, ToukenCraft.id(touken.property.itemIdentifier()));
             var handle = ToukenCraft.platform().register(BuiltInRegistries.ITEM, key, () -> {
                 var properties = new Item.Properties()
-                        .sword(touken.property.toToolMaterial(), 3, -2.4f)
-                        .setId(key);
+                        .attributes(net.minecraft.world.item.SwordItem.createAttributes(ToukenItem.TIER, 3, -2.4f));
                 return new ToukenItem(properties, ToukenCraftEntities.TOUKEN_DANSHI.get(touken));
             });
             TOUKEN.put(touken, handle);
@@ -42,7 +41,7 @@ public final class ToukenCraftItems {
         for (var tousou : TousouEnum.values()) {
             var key = ResourceKey.create(Registries.ITEM, ToukenCraft.id(tousou.identifier));
             var handle = ToukenCraft.platform().register(BuiltInRegistries.ITEM, key,
-                    () -> new TousouItem(TousouItem.properties(tousou.material).setId(key)));
+                    () -> new TousouItem(tousou));
             TOUSOU.put(tousou, handle);
         }
     }

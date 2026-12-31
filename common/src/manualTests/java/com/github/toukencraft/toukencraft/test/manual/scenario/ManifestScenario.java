@@ -25,8 +25,8 @@ public final class ManifestScenario implements Scenario {
         p.setItemInHand(InteractionHand.MAIN_HAND, TestEntities.blade(ToukenEnum.KASHUU_KIYOMITSU));
         p.setItemInHand(InteractionHand.OFF_HAND, TestEntities.blade(ToukenEnum.KASEN_KANESADA));
         var floor = TestWorld.floor(0, 2);
-        p.level().setBlockAndUpdate(floor, Blocks.GOLD_BLOCK.defaultBlockState());
-        if (blocked) p.level().setBlockAndUpdate(floor.above(2), Blocks.GLASS.defaultBlockState());
+        p.serverLevel().setBlockAndUpdate(floor, Blocks.GOLD_BLOCK.defaultBlockState());
+        if (blocked) p.serverLevel().setBlockAndUpdate(floor.above(2), Blocks.GLASS.defaultBlockState());
         TestPlayer.move(p, 0, 0, blocked ? 39 : 24);
     }
 
@@ -35,8 +35,8 @@ public final class ManifestScenario implements Scenario {
         if (t == 20) {
             var pos = TestWorld.floor(0, 2);
             var hit = new BlockHitResult(Vec3.atCenterOf(pos).add(0, .5, 0), Direction.UP, pos, false);
-            p.gameMode.useItemOn(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
-            var found = p.level().getEntitiesOfClass(ToukenEntity.class, new AABB(pos.above()).inflate(.5));
+            p.gameMode.useItemOn(p, p.serverLevel(), p.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+            var found = p.serverLevel().getEntitiesOfClass(ToukenEntity.class, new AABB(pos.above()).inflate(.5));
             if (blocked) {
                 if (!found.isEmpty() || p.getMainHandItem().isEmpty()) throw new IllegalStateException("Blocked summon");
             } else {

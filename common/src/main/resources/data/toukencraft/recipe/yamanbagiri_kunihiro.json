@@ -7,10 +7,18 @@
     " 3 "
   ],
   "key": {
-    "1": "minecraft:charcoal",
-    "2": "minecraft:iron_ingot",
-    "3": "minecraft:water_bucket",
-    "4": "minecraft:flint"
+    "1": {
+      "item": "minecraft:charcoal"
+    },
+    "2": {
+      "item": "minecraft:iron_ingot"
+    },
+    "3": {
+      "item": "minecraft:water_bucket"
+    },
+    "4": {
+      "item": "minecraft:flint"
+    }
   },
   "result": {
     "id": "toukencraft:yamanbagiri_kunihiro",

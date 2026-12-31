@@ -13,7 +13,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
@@ -31,8 +30,6 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 
@@ -86,7 +83,7 @@ public final class MigrationTest {
 
     private static void interactions(GameTestHelper helper, ServerPlayer owner, ToukenEntity mob) {
         var other = helper.makeMockPlayer(GameType.SURVIVAL);
-        other.snapTo(owner.position());
+        other.moveTo(owner.position());
         var name = Component.literal("A");
         var tag = new ItemStack(Items.NAME_TAG);
         tag.set(DataComponents.CUSTOM_NAME, name);
@@ -96,7 +93,7 @@ public final class MigrationTest {
         owner.setItemInHand(HAND, tag.copy());
         owner.interactOn(mob, HAND);
         check(owner.getMainHandItem().isEmpty() && name.equals(mob.getCustomName())
-                && name.equals(mob.getMainHandItem().getCustomName()), "name tag");
+                && name.equals(mob.getMainHandItem().get(DataComponents.CUSTOM_NAME)), "name tag");
         other.setItemInHand(HAND, new ItemStack(Items.NAME_TAG));
         other.interactOn(mob, HAND);
         check(name.equals(mob.getCustomName()) && !mob.mayOpen(other), "denied clear / inventory access");
@@ -161,7 +158,7 @@ public final class MigrationTest {
         level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
         var owner = helper.makeMockServerPlayerInLevel();
         owner.getAbilities().instabuild = false;
-        owner.snapTo(beside.above().getBottomCenter());
+        owner.moveTo(beside.above().getBottomCenter());
         var sword = blade();
         sword.setDamageValue(max - 1);
         pack(sword);
@@ -180,10 +177,8 @@ public final class MigrationTest {
         mob.addTag("tc_check");
         mob.setHealth(20);
         interactions(helper, owner, mob);
-        var data = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
-        check(mob.save(data), "entity save");
-        var input = TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), data.buildResult());
-        mob.getInventory().clearContent();
+        var input = new net.minecraft.nbt.CompoundTag();
+        check(mob.save(input), "entity save");
         mob.load(input);
         checkSlots(mob);
         check(mob.isOwnedBy(owner) && mob.getHealth() == 20, "reload");
@@ -208,7 +203,7 @@ public final class MigrationTest {
             cursed.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
                     .getOrThrow(Enchantments.VANISHING_CURSE), 1);
             next.getInventory().setItem(1, cursed);
-            next.kill(level);
+            next.kill();
             checkDrops(level, floor, 12, "death with mob_drops disabled");
             level.getGameRules().getRule(GameRules.RULE_DOMOBLOOT).set(true, level.getServer());
             var offhand = blade();
@@ -219,7 +214,7 @@ public final class MigrationTest {
                     && owner.getOffhandItem().isEmpty(), "offhand summon");
             var last = level.getEntitiesOfClass(ToukenEntity.class, new AABB(floor).inflate(4)).stream()
                     .filter(ToukenEntity::isAlive).findFirst().orElseThrow();
-            last.hurtServer(level, level.damageSources().playerAttack(owner), 1000);
+            last.hurt(level.damageSources().playerAttack(owner), 1000);
             check(!last.isAlive(), "player kill");
             check(level.getEntitiesOfClass(ExperienceOrb.class, new AABB(floor).inflate(5)).isEmpty(), "no XP");
             checkDrops(level, floor, 12 + 250, "player kill");

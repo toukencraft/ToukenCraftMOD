@@ -1,6 +1,5 @@
 package com.github.toukencraft.toukencraft.menu;
 
-import com.github.toukencraft.toukencraft.ToukenCraft;
 import com.github.toukencraft.toukencraft.entity.ToukenEntity;
 import com.github.toukencraft.toukencraft.init.ToukenCraftMenus;
 import com.github.toukencraft.toukencraft.init.ToukenCraftTags;
@@ -39,8 +38,11 @@ public final class ToukenGuiMenu extends AbstractContainerMenu {
         for (int i = 0; i < BladeContents.SIZE; i++) {
             addSlot(new Slot(cargo, i, 80 + i % 5 * 18, 18 + i / 5 * 18));
         }
-        addStandardInventorySlots(inventory, 8, 84);
-        var blade = entity == null ? new SimpleContainer(1) : entity.createEquipmentSlotContainer(EquipmentSlot.MAINHAND);
+        for (int i = 0; i < 27; i++) {
+            addSlot(new Slot(inventory, i + 9, 8 + i % 9 * 18, 84 + i / 9 * 18));
+        }
+        for (int i = 0; i < 9; i++) addSlot(new Slot(inventory, i, 8 + i * 18, 142));
+        var blade = entity == null ? new SimpleContainer(1) : equipment(entity, EquipmentSlot.MAINHAND);
         addSlot(new Slot(blade, 0, 8, 18) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
             @Override public boolean mayPickup(Player player) { return false; }
@@ -48,13 +50,31 @@ public final class ToukenGuiMenu extends AbstractContainerMenu {
         if (entity == null) {
             addSlot(new Slot(new SimpleContainer(1), 0, 8, 36));
         } else {
-            addSlot(new ToukenEquipmentSlot(entity.createEquipmentSlotContainer(EquipmentSlot.CHEST),
-                    entity, EquipmentSlot.CHEST, 0, 8, 36, ToukenCraft.id("container/slot/tousou")) {
+            addSlot(new ToukenEquipmentSlot(equipment(entity, EquipmentSlot.CHEST),
+                    entity, EquipmentSlot.CHEST, 0, 8, 36) {
                 @Override public boolean mayPlace(ItemStack stack) {
                     return stack.is(ToukenCraftTags.TOUSOU_ITEMS);
                 }
             });
         }
+    }
+
+    private static Container equipment(ToukenEntity entity, EquipmentSlot slot) {
+        return new SimpleContainer(1) {
+            @Override public ItemStack getItem(int index) { return entity.getItemBySlot(slot); }
+            @Override public boolean isEmpty() { return getItem(0).isEmpty(); }
+            @Override public void setItem(int index, ItemStack stack) { entity.setItemSlot(slot, stack); }
+            @Override public void clearContent() { setItem(0, ItemStack.EMPTY); }
+            @Override public ItemStack removeItem(int index, int count) {
+                var stack = getItem(index);
+                return count >= stack.getCount() ? removeItemNoUpdate(index) : stack.split(count);
+            }
+            @Override public ItemStack removeItemNoUpdate(int index) {
+                var stack = getItem(index);
+                clearContent();
+                return stack;
+            }
+        };
     }
 
     @Override

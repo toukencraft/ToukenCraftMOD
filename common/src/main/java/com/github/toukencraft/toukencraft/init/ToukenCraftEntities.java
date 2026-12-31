@@ -31,7 +31,7 @@ public final class ToukenCraftEntities {
                             .sized(property.entityWidth(), property.height())
                             .eyeHeight(property.eyeHeight())
                             .attach(EntityAttachment.VEHICLE, 0, property.vehicleAttachmentY(), 0)
-                            .build(key)
+                            .build(key.location().toString())
             );
             TOUKEN_DANSHI.put(touken, handle);
             ToukenCraft.platform().registerEntityAttributes(touken, handle);

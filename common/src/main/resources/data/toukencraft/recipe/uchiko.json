@@ -7,9 +7,15 @@
     "/+ "
   ],
   "key": {
-    "/": "minecraft:stick",
-    "@": "minecraft:flint",
-    "+": "minecraft:paper"
+    "/": {
+      "item": "minecraft:stick"
+    },
+    "@": {
+      "item": "minecraft:flint"
+    },
+    "+": {
+      "item": "minecraft:paper"
+    }
   },
   "result": {
     "id": "toukencraft:uchiko",

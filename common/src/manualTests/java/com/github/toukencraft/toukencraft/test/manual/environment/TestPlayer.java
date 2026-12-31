@@ -10,7 +10,7 @@ public final class TestPlayer {
         if (p.containerMenu != p.inventoryMenu) p.closeContainer();
         p.setGameMode(GameType.SURVIVAL);
         p.getInventory().clearContent();
-        p.getInventory().setSelectedSlot(0);
+        p.getInventory().selected = 0;
         p.removeAllEffects();
         p.clearFire();
         p.setHealth(p.getMaxHealth());
@@ -19,6 +19,6 @@ public final class TestPlayer {
     }
 
     public static void move(ServerPlayer p, double x, double z, float pitch) {
-        p.teleportTo(p.level(), x + .5, TestWorld.Y, z + .5, Set.of(), 0, pitch, false);
+        p.teleportTo(p.serverLevel(), x + .5, TestWorld.Y, z + .5, Set.of(), 0, pitch);
     }
 }

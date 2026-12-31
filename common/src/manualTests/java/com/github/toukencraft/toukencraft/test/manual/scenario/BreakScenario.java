@@ -23,9 +23,9 @@ public final class BreakScenario implements Scenario {
 
     @Override
     public void tick(ServerPlayer p, int t) {
-        if (t == 20) mob.hurtServer(p.level(), p.damageSources().generic(), 10);
+        if (t == 20) mob.hurt(p.damageSources().generic(), 10);
         if (t == 65 && p.getMainHandItem() == blade) {
-            blade.hurtAndBreak(1, p, InteractionHand.MAIN_HAND);
+            blade.hurtAndBreak(1, p, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
         }
     }
 

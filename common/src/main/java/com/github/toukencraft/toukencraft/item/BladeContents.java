@@ -45,7 +45,7 @@ public final class BladeContents {
 
     public static void drop(ServerLevel level, Entity carrier, ItemStack stack) {
         if (!stack.isEmpty() && !EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
-            carrier.spawnAtLocation(level, stack);
+            carrier.spawnAtLocation(stack);
         }
     }
 }

@@ -43,7 +43,6 @@ if (providers.gradleProperty('gameTests').isPresent()) {
             server()
             runDir 'runs/gametest'
             vmArg '-Dfabric-api.gametest'
-            vmArg '-Dfabric-api.gametest.filter=toukencraft:*'
         }
     }
 }

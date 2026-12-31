@@ -31,8 +31,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -54,20 +54,20 @@ public final class ToukenEntity extends TamableAnimal implements InventoryCarrie
 
     public void manifest(ServerPlayer owner, ItemStack blade) {
         float yaw = owner.getYRot() + 180.0f;
-        snapTo(position(), yaw, 0);
+        moveTo(position(), yaw, 0);
         setYBodyRot(yaw);
         setYHeadRot(yaw);
         yBodyRotO = yHeadRotO = yaw;
         setLeftHanded(false);
         setTame(true, true);
-        setOwner(owner);
+        setOwnerUUID(owner.getUUID());
 
         // Only one live inventory. Transfer the contents out of the blade until dismissed.
         var items = blade.remove(DataComponents.CONTAINER);
         if (items != null) setItemSlot(EquipmentSlot.CHEST, BladeContents.restore(items, cargo));
         for (String tag : blade.getOrDefault(ToukenCraftDataComponents.TOUKEN_TAG.get(), List.<String>of())) addTag(tag);
         setItemInHand(InteractionHand.MAIN_HAND, blade);
-        setCustomName(blade.getCustomName());
+        setCustomName(blade.get(DataComponents.CUSTOM_NAME));
         int max = blade.getMaxDamage();
         setHealth(BladeHealth.health(max - blade.getDamageValue(), max, getMaxHealth()));
     }
@@ -143,29 +143,34 @@ public final class ToukenEntity extends TamableAnimal implements InventoryCarrie
     }
 
     private void maintain(ServerPlayer owner, InteractionHand hand) {
-        ServerLevel level = owner.level();
+        ServerLevel level = owner.serverLevel();
         level.sendParticles(ParticleTypes.FIREWORK, getX(), getY(0.5), getZ(), 1, 0.25, 0.35, 0.25, 0.0);
         float before = getHealth();
         if (before >= getMaxHealth()) return;
         heal(1.0f);
         if (getHealth() <= before) return;
-        owner.getItemInHand(hand).hurtAndBreak(1, owner, hand);
+        owner.getItemInHand(hand).hurtAndBreak(1, owner, getSlotForHand(hand));
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getEyeY(), getZ(),
                 getHealth() >= getMaxHealth() ? 15 : 1, 0.35, 0.25, 0.35, 0.0);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    public void addAdditionalSaveData(CompoundTag output) {
         super.addAdditionalSaveData(output);
-        output.store(CARGO, ItemContainerContents.CODEC, BladeContents.snapshot(cargo, ItemStack.EMPTY));
+        output.put(CARGO, ItemContainerContents.CODEC.encodeStart(registryAccess().createSerializationContext(NbtOps.INSTANCE),
+                BladeContents.snapshot(cargo, ItemStack.EMPTY)).getOrThrow());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    public void readAdditionalSaveData(CompoundTag input) {
         super.readAdditionalSaveData(input);
-        input.read(CARGO, ItemContainerContents.CODEC).ifPresentOrElse(
-                items -> BladeContents.restore(items, cargo),
-                () -> readInventoryFromTag(input)); // 1.x stored a compacted list without slot numbers.
+        if (input.contains(CARGO)) {
+            var items = ItemContainerContents.CODEC.parse(registryAccess().createSerializationContext(NbtOps.INSTANCE),
+                    input.get(CARGO)).getOrThrow();
+            BladeContents.restore(items, cargo);
+        } else {
+            readInventoryFromTag(input, registryAccess());
+        }
         var blade = getMainHandItem();
         if (blade.getItem() instanceof ToukenItem) {
             blade.remove(DataComponents.CONTAINER);
@@ -180,7 +185,8 @@ public final class ToukenEntity extends TamableAnimal implements InventoryCarrie
     }
 
     @Override
-    protected void dropEquipment(ServerLevel level) {
+    protected void dropEquipment() {
+        if (!(level() instanceof ServerLevel level)) return;
         // Called even with mob_drops=false. Clear the slots before returning their contents.
         setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         ItemStack armor = getItemBySlot(EquipmentSlot.CHEST);
@@ -192,18 +198,21 @@ public final class ToukenEntity extends TamableAnimal implements InventoryCarrie
     }
 
     @Override
-    protected void dropExperience(ServerLevel level, @Nullable Entity killer) {
+    protected void dropExperience( @Nullable Entity killer) {
         // Equipment never awards extra experience.
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ITEM_BREAK.value();
+        return SoundEvents.ITEM_BREAK;
     }
 
     @Override
     public void hurtArmor(DamageSource source, float damage) {
-        doHurtEquipment(source, damage, EquipmentSlot.CHEST);
+        var armor = getItemBySlot(EquipmentSlot.CHEST);
+        if (armor.getItem() instanceof com.github.toukencraft.toukencraft.item.equipment.TousouItem && armor.canBeHurtBy(source)) {
+            armor.hurtAndBreak(Math.max(1, (int) (damage / 4)), this, EquipmentSlot.CHEST);
+        }
     }
 
     @Override

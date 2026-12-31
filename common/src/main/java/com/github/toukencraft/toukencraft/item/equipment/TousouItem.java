@@ -1,32 +1,39 @@
 package com.github.toukencraft.toukencraft.item.equipment;
 
-import com.github.toukencraft.toukencraft.init.ToukenCraftEntities;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.entity.EntityType;
+import com.github.toukencraft.toukencraft.ToukenCraft;
+import com.github.toukencraft.toukencraft.data.TousouEnum;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.equipment.ArmorMaterial;
-import net.minecraft.world.item.equipment.ArmorType;
-import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 
-public class TousouItem extends Item {
-    public TousouItem(Properties properties) {
-        super(properties);
+// No allowed-entities component in 1.21. Keep this out of vanilla player armor slots.
+public final class TousouItem extends Item {
+    public final TousouEnum type;
+
+    public TousouItem(TousouEnum type) {
+        super(new Properties().durability(type.durability).attributes(ItemAttributeModifiers.builder()
+                .add(Attributes.ARMOR, modifier(type.defense), EquipmentSlotGroup.CHEST)
+                .add(Attributes.ARMOR_TOUGHNESS, modifier(type.toughness), EquipmentSlotGroup.CHEST).build()));
+        this.type = type;
     }
 
-    public static Item.Properties properties(ArmorMaterial material) {
-        // Item.Properties.humanoidArmorを参考
-        var type = ArmorType.CHESTPLATE;
-        var entities = ToukenCraftEntities.TOUKEN_DANSHI.values().stream().map(handle -> handle.get()).toArray(EntityType[]::new);
-        var equippable = Equippable.builder(ArmorType.CHESTPLATE.getSlot())
-                .setAllowedEntities(entities) // 刀剣男士だけが装備できるように限定
-                .setEquipSound(material.equipSound())
-                .setAsset(material.assetId())
-                .build();
-        return new Item.Properties()
-                .durability(type.getDurability(material.durability()))
-                .attributes(material.createAttributes(type))
-                .enchantable(material.enchantmentValue())
-                .component(DataComponents.EQUIPPABLE, equippable)
-                .repairable(material.repairIngredient());
+    private static AttributeModifier modifier(int amount) {
+        return new AttributeModifier(ToukenCraft.id("armor.chestplate"), amount, AttributeModifier.Operation.ADD_VALUE);
+    }
+
+    @Override public int getEnchantmentValue() { return type.enchantability; }
+
+    @Override
+    public boolean isValidRepairItem(ItemStack stack, ItemStack material) {
+        return switch (type) {
+            case BRONZE -> material.is(ItemTags.COPPER_ORES);
+            case SILVER -> material.is(Items.IRON_INGOT);
+            case GOLD -> material.is(Items.GOLD_INGOT);
+        };
     }
 }

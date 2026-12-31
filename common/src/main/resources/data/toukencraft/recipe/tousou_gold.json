@@ -6,10 +6,18 @@
     "34"
   ],
   "key": {
-    "1": "minecraft:charcoal",
-    "2": "minecraft:gold_ingot",
-    "3": "minecraft:water_bucket",
-    "4": "minecraft:flint"
+    "1": {
+      "item": "minecraft:charcoal"
+    },
+    "2": {
+      "item": "minecraft:gold_ingot"
+    },
+    "3": {
+      "item": "minecraft:water_bucket"
+    },
+    "4": {
+      "item": "minecraft:flint"
+    }
   },
   "result": {
     "id": "toukencraft:tousou_gold",

@@ -10,7 +10,6 @@ import com.github.toukencraft.toukencraft.platform.RegistryHandle;
 import com.github.toukencraft.toukencraft.platform.ToukenCraftPlatform;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,7 +21,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.extensions.IMenuProviderExtension;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -86,7 +84,7 @@ public final class NeoForgePlatform implements ToukenCraftPlatform {
 
     @Override
     public void openMenu(ServerPlayer player, ToukenEntity entity, ToukenGuiData data) {
-        class Provider implements MenuProvider, IMenuProviderExtension {
+        class Provider implements MenuProvider {
             @Override
             public @NotNull Component getDisplayName() {
                 return entity.getDisplayName();
@@ -96,13 +94,8 @@ public final class NeoForgePlatform implements ToukenCraftPlatform {
             public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player menuPlayer) {
                 return new ToukenGuiMenu(containerId, inventory, entity);
             }
-
-            @Override
-            public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
-                ToukenGuiData.CODEC.encode(buffer, data);
-            }
         }
-        player.openMenu(new Provider());
+        player.openMenu(new Provider(), buffer -> ToukenGuiData.CODEC.encode(buffer, data));
     }
 
     private record AttributeRegistration(

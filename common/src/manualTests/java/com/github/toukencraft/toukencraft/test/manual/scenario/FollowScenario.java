@@ -25,13 +25,13 @@ public final class FollowScenario implements Scenario {
             mob.setNoAi(false);
             if (!restricted) continue;
             if (i == 0) {
-                wolf.startRiding(TestEntities.spawn(p, EntityType.OAK_BOAT, -2, z));
-                mob.startRiding(TestEntities.spawn(p, EntityType.OAK_BOAT, 2, z));
+                wolf.startRiding(TestEntities.spawn(p, EntityType.BOAT, -2, z));
+                mob.startRiding(TestEntities.spawn(p, EntityType.BOAT, 2, z));
             } else {
                 for (var pet : new TamableAnimal[]{wolf, mob}) {
                     var post = pet.blockPosition().south();
-                    p.level().setBlockAndUpdate(post, Blocks.OAK_FENCE.defaultBlockState());
-                    pet.setLeashedTo(LeashFenceKnotEntity.getOrCreateKnot(p.level(), post), true);
+                    p.serverLevel().setBlockAndUpdate(post, Blocks.OAK_FENCE.defaultBlockState());
+                    pet.setLeashedTo(LeashFenceKnotEntity.getOrCreateKnot(p.serverLevel(), post), true);
                 }
             }
         }

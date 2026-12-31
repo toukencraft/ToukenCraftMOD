@@ -5,7 +5,7 @@ import com.github.toukencraft.toukencraft.test.manual.environment.TestPlayer;
 import com.github.toukencraft.toukencraft.test.manual.environment.TestWorld;
 import com.github.toukencraft.toukencraft.test.manual.scenario.*;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket;
+import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.LevelResource;
 
@@ -36,8 +36,8 @@ public final class ScenarioManager {
     private int revision = -1;
 
     public boolean update(ServerPlayer p, int request, Entry entry, boolean auto, boolean check, boolean repeat) {
-        var server = p.level().getServer();
-        if (p.level() != server.overworld() || server.isPublished()
+        var server = p.serverLevel().getServer();
+        if (p.serverLevel() != server.overworld() || server.isPublished()
                 || !server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().getFileName().toString().equals(TestWorld.NAME)
                 || !server.getWorldData().getLevelName().equals(TestWorld.NAME)) {
             return false;
@@ -45,18 +45,18 @@ public final class ScenarioManager {
         if (revision != request) {
             revision = request;
             TestPlayer.reset(p);
-            TestWorld.reset(p.level());
+            TestWorld.reset(p.serverLevel());
             scenario = entry.factory.get();
             scenario.setup(p);
-            p.connection.send(new ClientboundSetHeldSlotPacket(0));
+            p.connection.send(new ClientboundSetCarriedItemPacket(0));
             p.inventoryMenu.broadcastChanges();
             p.sendSystemMessage(entry.title().copy().append(repeat ? " [↻] " : auto ? "  /  " : " [OFF] ").append(Component.translatable("toukencraft_test." + entry.name() + ".hint")));
             p.displayClientMessage(Component.translatable("toukencraft_test.keys"), true);
-            start = p.level().getGameTime();
+            start = p.serverLevel().getGameTime();
             elapsed = 0;
             ToukenCraft.LOGGER.info("Manual scenario ready: {} ({})", entry, p.getUUID());
         }
-        long age = p.level().getGameTime() - start;
+        long age = p.serverLevel().getGameTime() - start;
         // Catch up after slow rendering without executing an action twice.
         while (elapsed < Math.min(100, age)) {
             elapsed++;
