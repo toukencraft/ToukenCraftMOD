@@ -30,6 +30,15 @@ def load_state(api, plan):
     gh = index(releases, 'tag_name', {entry['tag'] for entry in plan})
     versions = api.request(f'{api.mr}/project/{PROJECT}/version')
     mr = index(versions, 'version_number', {j['metadata']['name'] for e in plan for j in e['jars']})
+    # Project listings omit drafts. Look up the exact CI file before creating anything.
+    for entry in plan:
+        for jar in entry['jars']:
+            number = jar['metadata']['name']
+            if number not in mr:
+                version = api.request(f"{api.mr}/version_file/{jar['sha512']}?algorithm=sha512",
+                                      allow_missing=True)
+                if version is not None:
+                    mr[number] = version
     return releases, gh, mr
 
 
@@ -132,13 +141,16 @@ def latest_tag(releases):
     return max(tags, key=lambda tag: tuple(numbers(x) for x in tag.split('+')), default=None)
 
 
-def publish(api, plan, gh, mr):
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        github = pool.submit(stage_github, api, plan, gh)
-        modrinth = pool.submit(stage_modrinth, api, plan, mr)
-        github.result()
-        modrinth.result()
-    _, gh, mr = load_state(api, plan)
+def publish(api, plan, gh, mr, *, resume_only=False):
+    if resume_only:
+        report('### Resume only — skipping all uploads')
+    else:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            github = pool.submit(stage_github, api, plan, gh)
+            modrinth = pool.submit(stage_modrinth, api, plan, mr)
+            github.result()
+            modrinth.result()
+        _, gh, mr = load_state(api, plan)
     report('### Staging verification')
     inspect(plan, gh, mr, ready=True)
     api.confirm_tags(plan)
@@ -200,7 +212,7 @@ def main(mode):
     api.confirm_tags(plan)
     api.writable = True
     try:
-        publish(api, plan, gh, mr)
+        publish(api, plan, gh, mr, resume_only=os.getenv('RESUME_ONLY') == 'true')
     except Exception:
         report('### Interrupted — current state and actions on retry')
         try:

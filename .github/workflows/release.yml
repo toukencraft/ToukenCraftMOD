@@ -16,6 +16,10 @@ on:
         required: true
         type: choice
         options: [Select, Both, Fabric, NeoForge]
+      resume_only:
+        description: Resume existing uploads only (stop if any release or file is missing)
+        type: boolean
+        default: false
       dry_run:
         description: Preview only
         type: boolean
@@ -76,4 +80,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           APPROVED_DIGEST: ${{ needs.preview.outputs.digest }}
+          RESUME_ONLY: ${{ inputs.resume_only }}
         run: python3 .github/release/release.py publish

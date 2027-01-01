@@ -18,6 +18,7 @@ class Services(API):
         self.gh, self.mr = 'github', 'modrinth'
         self.github, self.modrinth, self.writes = [], [], []
         self.latest = None
+        self.hide_drafts = False
         self.fail = None
 
     def confirm_tags(self, plan):
@@ -30,7 +31,14 @@ class Services(API):
     def request(self, url, method='GET', data=None, **kwargs):
         if method == 'GET':
             if url == f'modrinth/project/{PROJECT}/version':
-                return deepcopy(self.modrinth)
+                return deepcopy([v for v in self.modrinth if not self.hide_drafts or v['status'] != 'draft'])
+            if url.startswith('modrinth/version_file/'):
+                assert kwargs.get('allow_missing')
+                for version in self.modrinth:
+                    for file in version['files']:
+                        if url == f"modrinth/version_file/{file['hashes']['sha512']}?algorithm=sha512":
+                            return deepcopy(version)
+                return None
             if url == 'github/releases/latest':
                 return self.latest
             raise AssertionError(url)
@@ -63,10 +71,10 @@ class Services(API):
         target = self.modrinth[existing['id']] if existing else self.modrinth[-1]
         target['files'].append(dict(filename=jar['name'], hashes={'sha512': jar['sha512']}))
 
-    def execute(self, plan):
+    def execute(self, plan, **kwargs):
         _, gh, mr = load_state(self, plan)
         inspect(plan, gh, mr)
-        publish(self, plan, gh, mr)
+        publish(self, plan, gh, mr, **kwargs)
 
 
 def fixture():
@@ -114,6 +122,32 @@ class ReleaseTests(TestCase):
         item['expired'] = True
         with self.assertRaisesRegex(ValueError, 'unexpired'):
             api.artifact('a', ['test.jar'])
+
+    def test_recover_hidden_drafts_by_file(self):
+        self.api.hide_drafts = True
+        self.api.fail = 'github/releases/0'
+        with self.assertRaises(ConnectionError):
+            self.api.execute(self.plan)
+        self.api.fail = None
+        self.api.writes.clear()
+        self.api.execute(self.plan, resume_only=True)
+        self.assertEqual(self.api.writes, ['github/releases/0', 'github/releases/0',
+                                           'modrinth/version/0', 'modrinth/version/1'])
+
+    def test_recovery_refuses_missing_or_wrong_draft_before_writing(self):
+        self.api.hide_drafts = True
+        self.api.fail = 'github/releases/0'
+        with self.assertRaises(ConnectionError):
+            self.api.execute(self.plan)
+        self.api.fail = None
+        self.api.writes.clear()
+        self.api.modrinth[-1]['project_id'] = 'other'
+        with self.assertRaisesRegex(ValueError, 'project_id mismatch'):
+            self.api.execute(self.plan, resume_only=True)
+        self.api.modrinth.pop()
+        with self.assertRaisesRegex(ValueError, 'Incomplete draft'):
+            self.api.execute(self.plan, resume_only=True)
+        self.assertFalse(self.api.writes)
 
     def test_resume_after_partial_publication(self):
         self.api.fail = 'modrinth/version/1'
