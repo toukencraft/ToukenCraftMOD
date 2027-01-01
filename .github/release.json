@@ -1,0 +1,10 @@
+{
+  "fabric": {
+    "game_versions": ["1.21", "1.21.1"],
+    "dependencies": ["fabric-api"]
+  },
+  "neoforge": {
+    "game_versions": ["1.21", "1.21.1"],
+    "dependencies": []
+  }
+}
