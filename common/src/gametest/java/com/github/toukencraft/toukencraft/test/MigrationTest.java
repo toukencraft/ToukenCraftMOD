@@ -236,7 +236,77 @@ public final class MigrationTest {
             check(weapon.isEmpty(), "weapon broke");
             checkDrops(level, floor, 12, mining ? "blade broke mining" : "blade broke attacking");
         }
-        ToukenCraft.LOGGER.info("Migration checks passed, including all {} durability values", max);
-        helper.succeed();
+        // Keep the mock owner on solid ground while the server ticks.
+        level.setBlockAndUpdate(beside, Blocks.STONE.defaultBlockState());
+        var sequence = helper.startSequence();
+        for (int remaining : new int[] {1, 38, 39, 40}) {
+            sequence.thenExecute(() -> {
+                var damaged = blade();
+                damaged.setDamageValue(max - remaining);
+                pack(damaged);
+                owner.setItemInHand(HAND, damaged);
+                check(use(owner, floor).consumesAction(), "low HP summon " + remaining);
+                checkHealth(level, floor, owner, remaining);
+            }).thenIdle(5).thenExecute(() -> {
+                var active = checkHealth(level, floor, owner, remaining);
+                check(active.tickCount > 0, "entity did not tick");
+                reloadHealth(level, active);
+                checkHealth(level, floor, owner, remaining);
+            }).thenIdle(5).thenExecute(() -> {
+                var active = checkHealth(level, floor, owner, remaining);
+                active.interact(owner, HAND);
+                var returned = owner.getMainHandItem();
+                check(active.isRemoved() && returned.is(blade().getItem())
+                        && returned.getDamageValue() == max - remaining, "low HP dismissal " + remaining);
+
+                check(use(owner, floor).consumesAction(), "low HP resummon");
+                var patient = checkHealth(level, floor, owner, remaining);
+                float hp = patient.getHealth();
+                var powder = new ItemStack(ToukenCraftItems.UCHIKO.get());
+                owner.setItemInHand(HAND, powder);
+                owner.interactOn(patient, HAND);
+                check(patient.getHealth() == hp + 1 && powder.getDamageValue() == 1, "low HP treatment");
+                owner.setItemInHand(HAND, ItemStack.EMPTY);
+                patient.interact(owner, HAND);
+                check(patient.isRemoved() && owner.getMainHandItem().getDamageValue() == max - remaining - 39,
+                        "treated blade durability " + remaining);
+
+                var fragile = blade();
+                fragile.setDamageValue(max - remaining);
+                pack(fragile);
+                owner.setItemInHand(HAND, fragile);
+                check(use(owner, floor).consumesAction(), "low HP death setup");
+                var victim = checkHealth(level, floor, owner, remaining);
+                victim.hurtServer(level, level.damageSources().playerAttack(owner), 1000);
+                check(!victim.isAlive(), "low HP lethal hit");
+                checkDrops(level, floor, 12 + 250, "low HP death");
+                check(level.getEntitiesOfClass(ExperienceOrb.class, new AABB(floor).inflate(5)).isEmpty(), "low HP XP");
+                victim.discard();
+                ToukenCraft.LOGGER.info("Low HP checks passed: remaining={}, HP={}", remaining, hp);
+            });
+        }
+        sequence.thenExecute(() -> ToukenCraft.LOGGER.info("Migration checks passed, including all {} durability values", max))
+                .thenSucceed();
+    }
+
+    private static ToukenEntity checkHealth(ServerLevel level, BlockPos floor, ServerPlayer owner, int remaining) {
+        var living = level.getEntitiesOfClass(ToukenEntity.class, new AABB(floor).inflate(4)).stream()
+                .filter(ToukenEntity::isAlive).toList();
+        check(living.size() == 1 && owner.getMainHandItem().isEmpty(), "living summon " + remaining);
+        var entity = living.getFirst();
+        check(entity.isOwnedBy(owner) && entity.getHealth() == 40f * remaining / 1561,
+                "remaining " + remaining + " actual HP " + entity.getHealth());
+        checkSlots(entity);
+        return entity;
+    }
+
+    private static void reloadHealth(ServerLevel level, ToukenEntity mob) {
+        var data = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        check(mob.save(data), "save low HP");
+        var input = TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), data.buildResult());
+        // A missing Health field must not pass just because we reload the same object.
+        mob.setHealth(40);
+        mob.getInventory().clearContent();
+        mob.load(input);
     }
 }
